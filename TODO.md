@@ -10,7 +10,7 @@
 | 主包体积 | 3037.6 KB / 4096 KB（`node tools/check_package_size.js`） |
 | 预览编译 | 3.1 MB，`cli preview` 无 80051 |
 | 人物显示 | hero_050602 骨骼人物完整显示，`[DB-CLOUD] 214759 74 2288 2336` |
-| 待机动作 | 125 通道持续无缝循环，4 次采样均有像素变化 |
+| 待机动作 | 125 通道持续无缝循环（`playTimes=0` + `playAnimation('idle', 0)`，引擎态 `isPlaying=true` 跨 2.67s 周期回绕），两个角色均挂载成功、无 `socketNode` 报错 |
 | 自测 | `node tests/smoke_test.js` 8/8；`node tools/verify_cocos_align.js` 8/8 |
 | 云存储 | `heroes` 桶公开读，三件套 HTTP 200，客户端双路下载 + 本地缓存 |
 
@@ -74,7 +74,7 @@
 | AppID | `wx99070c6c0dac4801` |
 | 云环境 | `myriadworlds-d1gnipk9f3da94280`（ap-shanghai，PG 实例 `postgres-kh0pxg4s`） |
 | 存储桶 | `heroes`（public=true，RLS `heroes_public_read`），对象键 `heroes/<hero_id>/{ske.json,tex.json,tex.png}` |
-| 云端配置 | `tools/hero_cloud_config.json`（`cacheTag` 当前 `v3`，每次更新云端资源须递增） |
+| 云端配置 | `tools/hero_cloud_config.json`（`cacheTag` 当前 `v5`，每次更新云端资源须递增） |
 | CLI 授权 | 安装 `@cloudbase/cli` 后运行 `tcb login --flow web`，管理员微信扫码 + 「跳过，以后设置」，再 `tcb env use myriadworlds-d1gnipk9f3da94280` |
 | 未入库文件 | `.runtime-bridge/`（本机快照）、`cloudfunctions/login/node_modules/`、`tools/spine_import/` 中间 PNG/JSON、临时二维码与截图、`.bak` 备份 |
 

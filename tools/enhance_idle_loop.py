@@ -5,7 +5,9 @@
 问题：源 idle 只有 13/119 根骨骼有非零关键帧，每根骨骼 80 帧内仅 3~4 个
 关键帧，视觉上像「动一下就停」。本工具在保留原关键帧轨迹的前提下，按 10 帧
 步长细分时间轴，给已参与动画的骨骼叠加无缝正弦微动（呼吸/摆臂/衣带飘动），
-首尾 t=0 与 t=80 delta=0，保证 playAnimation('idle', -1) 无缝无限循环。
+首尾 t=0 与 t=80 delta=0，保证 playAnimation('idle', 0) 无缝无限循环。
+同时在动画数据写入 "playTimes": 0（DragonBones 规范：0=无限循环；缺省会被
+ObjectDataParser 解析为 1，导致 -1 继承默认值后只播一次就静止）。
 
 用法：
   python3 tools/enhance_idle_loop.py tools/hero_packs/<hero_id>/ske.json
@@ -64,6 +66,9 @@ def enhance(ske):
     if idle is None:
         raise SystemExit('无效骨架：缺少 idle 动画')
     duration = idle.get('duration', DURATION)
+    # DragonBones ObjectDataParser._parseAnimation 缺省 playTimes=1；
+    # playAnimation(name, -1) 继承此值后仅播一次。显式写 0 = 无限循环。
+    idle['playTimes'] = 0
     touched = 0
     for bone in idle.get('bone', []):
         name = bone.get('name', '')
@@ -80,9 +85,9 @@ def enhance(ske):
             base_vals = [sample(frames, times, t) for t in times]
             if any(v is None for v in base_vals):
                 continue
-            # frameRate=30, 缩放 0.128：位移需 >=8 原始单位、旋转 >=4 度才肉眼可辨
+            # frameRate=30, 缩放 0.128：位移 >=18 原始单位（≈2.3px）、旋转 >=10 度才在缩放下肉眼可辨
             cloth = any(k in name for k in ('pifeng', 'yaodai', 'daizi', 'xiabai', 'kaijia'))
-            amp = (9.0 if cloth else 7.0) if channel == 'translateFrame' else (6.0 if cloth else 4.2)
+            amp = (24.0 if cloth else 18.0) if channel == 'translateFrame' else (14.0 if cloth else 10.0)
             ph = phase_for(name, channel)
             grid = sorted(set(range(0, duration + 1, STEP)) | set(t for t in times if 0 <= t <= duration))
             out = []

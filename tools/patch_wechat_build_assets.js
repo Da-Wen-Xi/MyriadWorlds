@@ -141,12 +141,12 @@ function main() {
     'n.addComponent(r).setContentSize(77,135);' +
     'var d=n.addComponent(t.ArmatureDisplay);' +
     'd.dragonAsset=o.ske,d.dragonAtlasAsset=o.atlas,d.armatureName=i,' +
-    'n.setPosition(12,77.8,0),n.setScale(0.128,0.128,1),d.playAnimation("idle",-1);' +
-    'var c=null,l=d.querySocketPathByName("HandSocket").concat(d.querySocketPathByName("youshou2"));' +
+    'n.setPosition(12,77.8,0),n.setScale(0.128,0.128,1),d.playAnimation("idle",0);' +
+    'var c=null,l=(d.querySocketPathByName("HandSocket")||[]).concat(d.querySocketPathByName("youshou2")||[]);' +
     'if(l.length>0){c=new a("DB_HandSocket"),n.addChild(c),c.addComponent(r).setContentSize(1,1);' +
     'var u=new t.DragonBoneSocket;u.path=l[0],u.target=c,d.sockets=[u]}' +
-    'Object.keys(e.nodes).forEach((function(o){o!==s.RoleRoot&&o!==s.HandSocket&&(e.nodes[o].active=!1)})),' +
-    '{display:d,socketNode:c}},';
+    'Object.keys(e.nodes).forEach((function(o){o!==s.RoleRoot&&o!==s.HandSocket&&(e.nodes[o].active=!1)}));' +
+    'return{display:d,socketNode:c}},';
   let patchedJs = mainJs.slice(0, s0) + newBody + mainJs.slice(s1);
 
   // 7. 绕开微信端 DragonBones 紧凑反序列化字段为空的问题：
