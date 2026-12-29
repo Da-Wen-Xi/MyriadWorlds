@@ -1,0 +1,11 @@
+{
+  "deviceOrientation": "landscape",
+  "showStatusBar": false,
+  "resizable": true,
+  "displayMode": "desktop",
+  "desktopDeviceOrientation": "landscape",
+  "networkTimeout": {
+    "request": 10000,
+    "downloadFile": 10000
+  }
+}
