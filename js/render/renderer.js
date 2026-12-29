@@ -1,18 +1,7 @@
-// Canvas 2D 渲染器：统一黑底白字，逻辑分辨率 960x540（16:9 横屏，手机横屏与 PC 自适应）
+// Canvas 2D 渲染器：统一黑底白字，竖屏逻辑分辨率 540x960（9:16，手机竖屏与 PC 等比居中自适应）
 // 迁移 Cocos 3.8 时，此文件替换为 Cocos 场景与 Widget 布局即可，业务/配置层不动。
 
-const W = 960;
-const H = 540;
-
-const BUTTONS = {
-  skill_attack: { x: 24, y: 458, w: 130, h: 64 },
-  skill_sword_slash: { x: 164, y: 458, w: 130, h: 64 },
-  skill_spirit_bolt: { x: 304, y: 458, w: 130, h: 64 },
-  equip: { x: 456, y: 458, w: 130, h: 64 },
-  restart: { x: 600, y: 458, w: 130, h: 64 },
-  next: { x: 744, y: 458, w: 130, h: 64 },
-  anchor: { x: 660, y: 398, w: 274, h: 32 }
-};
+const { W, H, LAYOUT, BUTTONS } = require('../config/layout.js');
 
 class Renderer {
   constructor() {
@@ -80,58 +69,71 @@ class Renderer {
   drawBackground(ctx) {
     ctx.strokeStyle = '#2a2a2a';
     ctx.lineWidth = 1;
-    for (let y = 60; y < 440; y += 40) {
+    for (let y = LAYOUT.headerH + 32; y < 760; y += 40) {
       ctx.beginPath();
       ctx.moveTo(0, y);
       ctx.lineTo(W, y);
       ctx.stroke();
     }
-    // 远山线稿
+    // 上层远山线稿（敌人所在层）
     ctx.strokeStyle = '#555555';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(0, 430);
-    ctx.lineTo(110, 360);
-    ctx.lineTo(190, 398);
-    ctx.lineTo(320, 318);
-    ctx.lineTo(430, 400);
-    ctx.lineTo(560, 344);
-    ctx.lineTo(680, 408);
-    ctx.lineTo(820, 336);
-    ctx.lineTo(960, 420);
+    ctx.moveTo(0, LAYOUT.enemy.groundY);
+    ctx.lineTo(80, LAYOUT.enemy.groundY - 46);
+    ctx.lineTo(160, LAYOUT.enemy.groundY - 16);
+    ctx.lineTo(270, LAYOUT.enemy.groundY - 62);
+    ctx.lineTo(380, LAYOUT.enemy.groundY - 20);
+    ctx.lineTo(460, LAYOUT.enemy.groundY - 48);
+    ctx.lineTo(W, LAYOUT.enemy.groundY);
     ctx.stroke();
-    // 地平线
     ctx.strokeStyle = '#aaaaaa';
     ctx.beginPath();
-    ctx.moveTo(0, 430);
-    ctx.lineTo(W, 430);
+    ctx.moveTo(0, LAYOUT.enemy.groundY);
+    ctx.lineTo(W, LAYOUT.enemy.groundY);
     ctx.stroke();
+    // 下层地面线（我方所在层）
+    ctx.strokeStyle = '#aaaaaa';
+    ctx.beginPath();
+    ctx.moveTo(0, LAYOUT.player.groundY);
+    ctx.lineTo(W, LAYOUT.player.groundY);
+    ctx.stroke();
+    // 中部对峙分隔
+    ctx.strokeStyle = '#333333';
+    ctx.setLineDash && ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(24, (LAYOUT.enemy.groundY + LAYOUT.player.groundY) / 2);
+    ctx.lineTo(W - 24, (LAYOUT.enemy.groundY + LAYOUT.player.groundY) / 2);
+    ctx.stroke();
+    ctx.setLineDash && ctx.setLineDash([]);
   }
 
   drawHeader(ctx, state) {
+    const h = LAYOUT.headerH;
     ctx.fillStyle = '#000000';
-    ctx.fillRect(0, 0, W, 48);
+    ctx.fillRect(0, 0, W, h);
     ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(0, 48);
-    ctx.lineTo(W, 48);
+    ctx.moveTo(0, h);
+    ctx.lineTo(W, h);
     ctx.stroke();
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 24px sans-serif';
+    ctx.font = 'bold 22px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('万界长生', 24, 32);
-    ctx.font = '13px sans-serif';
+    ctx.fillText('万界长生', 24, 28);
+    ctx.font = '11px sans-serif';
     ctx.fillStyle = '#bbbbbb';
-    ctx.fillText('DEMO 0.1.0  ·  回合战斗闭环 + 挂点换装', 142, 31);
+    ctx.fillText('DEMO 0.1.0 · 回合战斗 · 挂点换装', 24, 52);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffffff';
     ctx.font = '15px sans-serif';
     const stage = state.battle.stage;
-    ctx.fillText(`${stage ? stage.name : ''}   回合 R${state.battle.round}`, W - 24, 25);
+    ctx.fillText(`${stage ? stage.name : ''}  R${state.battle.round}`, W - 24, 27);
     ctx.font = '11px sans-serif';
     ctx.fillStyle = state.cloudStatus === 'cloud' ? '#ffffff' : '#aaaaaa';
-    ctx.fillText(`云开发：${state.cloudText || '未连接'}`, W - 24, 41);
+    const cloudText = state.cloudText || '未连接';
+    ctx.fillText(`云开发：${cloudText.length > 24 ? cloudText.slice(0, 23) + '…' : cloudText}`, W - 24, 51);
     ctx.textAlign = 'left';
   }
 
@@ -175,19 +177,19 @@ class Renderer {
       ctx.restore();
     }
 
-    // 血条 / 灵力条 / 名称
-    const bx = side === 'PLAYER' ? 96 : 470;
-    const by = 92;
+    // 血条 / 灵力条 / 名称（敌方在上方，我方在下方，各自贴近己方一侧）
+    const cfg = side === 'PLAYER' ? LAYOUT.player : LAYOUT.enemy;
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 15px sans-serif';
-    ctx.fillText(side === 'PLAYER' ? `${unit.name}  [我方]` : `${unit.name}  [敌方]`, bx, by - 10);
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(side === 'PLAYER' ? `${unit.name}  [我方]` : `${unit.name}  [敌方]`, cfg.barX, cfg.nameY);
+    ctx.textAlign = 'right';
     ctx.font = '11px sans-serif';
     ctx.fillStyle = '#aaaaaa';
-    ctx.fillText(side === 'PLAYER' ? `${unit.title} · ${role.item.name}` : unit.title, bx, by + 44);
+    ctx.fillText(side === 'PLAYER' ? `${unit.title} · ${role.item.name}` : unit.title, cfg.barX + cfg.barW, cfg.nameY);
 
-    this.drawBar(ctx, bx, by, 200, 12, unit.hp / unit.maxHp, `气血 ${unit.hp}/${unit.maxHp}`);
-    this.drawBar(ctx, bx, by + 18, 200, 10, unit.mp / unit.maxMp, `灵力 ${unit.mp}/${unit.maxMp}`);
+    this.drawBar(ctx, cfg.barX, cfg.barY, cfg.barW, cfg.barH, unit.hp / unit.maxHp, `气血 ${unit.hp}/${unit.maxHp}`);
+    this.drawBar(ctx, cfg.barX, cfg.mpY, cfg.barW, 11, unit.mp / unit.maxMp, `灵力 ${unit.mp}/${unit.maxMp}`);
     ctx.textAlign = 'left';
   }
 
@@ -318,37 +320,26 @@ class Renderer {
     ctx.font = 'bold 15px sans-serif';
     ctx.fillStyle = '#ffffff';
     let text = '';
-    if (state.battle.state === 'VICTORY') text = '=== 历练通过 · 按 N 或点击「下一关」继续 ===';
-    else if (state.battle.state === 'DEFEAT') text = '=== 气血耗尽 · 按 R 或点击「重开」再来 ===';
+    if (state.battle.state === 'VICTORY') text = '=== 历练通过 · 按 N 或点「下一关」===';
+    else if (state.battle.state === 'DEFEAT') text = '=== 气血耗尽 · 按 R 或点「重开」===';
     else if (state.busy) text = '行动结算中…';
     else if (state.battle.state === 'ENEMY_TURN') text = '敌方回合…';
-    else text = '我方回合 · 选择招式（1/2/3），Q 换装，A 挂点';
-    ctx.fillText(text, W / 2, 438);
+    else text = '我方回合 · 1/2/3 招式 · Q 换装 · A 挂点';
+    ctx.fillText(text, W / 2, LAYOUT.statusY);
     ctx.textAlign = 'left';
   }
 
   drawLogPanel(ctx, state) {
-    const x = 660, y = 64, w = 274, h = 326;
-    ctx.strokeStyle = '#666666';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(x, y, w, h);
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText('战斗日志', x + 10, y + 20);
-    ctx.beginPath();
-    ctx.moveTo(x, y + 28);
-    ctx.lineTo(x + w, y + 28);
-    ctx.stroke();
+    // 竖屏中部只显示最近两条，避免挤压上下对战区
+    ctx.textAlign = 'center';
     ctx.font = '11px sans-serif';
-    ctx.fillStyle = '#dddddd';
-    const lines = state.battle.logs.slice(-14);
-    let ly = y + 46;
+    ctx.fillStyle = '#aaaaaa';
+    const lines = state.battle.logs.slice(-LAYOUT.logMax);
     for (let i = 0; i < lines.length; i++) {
-      // 简易折行：按汉字宽度粗略截断
-      const text = lines[i].length > 26 ? lines[i].slice(0, 25) + '…' : lines[i];
-      ctx.fillText(text, x + 8, ly);
-      ly += 20;
+      const text = lines[i].length > 34 ? lines[i].slice(0, 33) + '…' : lines[i];
+      ctx.fillText(text, W / 2, LAYOUT.logY + i * LAYOUT.logLineH);
     }
+    ctx.textAlign = 'left';
   }
 
   drawButtons(ctx, state) {
@@ -381,11 +372,15 @@ class Renderer {
     ctx.strokeRect(b.x, b.y, b.w, b.h);
     ctx.textAlign = 'center';
     ctx.fillStyle = enabled ? '#ffffff' : '#777777';
-    ctx.font = 'bold 14px sans-serif';
-    ctx.fillText(title, b.x + b.w / 2, b.y + 26);
+    const compact = b.h < 40;
+    ctx.font = compact ? 'bold 12px sans-serif' : 'bold 14px sans-serif';
+    ctx.fillText(title, b.x + b.w / 2, b.y + (compact ? b.h / 2 + 4 : 26));
     ctx.font = '11px sans-serif';
     ctx.fillStyle = enabled ? '#bbbbbb' : '#666666';
-    ctx.fillText(disabledReason || sub || '', b.x + b.w / 2, b.y + 47);
+    const subText = disabledReason || sub || '';
+    if (!compact || subText) {
+      ctx.fillText(subText, b.x + b.w / 2, b.y + (compact ? b.h - 5 : 47));
+    }
     ctx.textAlign = 'left';
   }
 }

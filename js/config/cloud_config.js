@@ -7,8 +7,7 @@ module.exports = {
   enabled: true,
   env: hasWxCloud ? wx.cloud.DYNAMIC_CURRENT_ENV : '',
   collection: 'player_save',
-  loginFunction: 'login',
   syncDebounceMs: 300,
-  // openid 即文档 _id；集合权限设为「仅创建者可读写」，天然按用户隔离
-  docIdFromOpenId: function (openid) { return openid; }
+  // 集合权限设为「仅创建者可读写」，微信按 _openid 天然隔离，无需云函数取 openid
+  // cloudfunctions/login 保留备用，供后续服务端逻辑使用
 };

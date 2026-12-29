@@ -1,7 +1,40 @@
 {
-  "description": "《万界长生》微信小游戏 DEMO - 回合战斗闭环与挂点换装验证",
+  "description": "《万界长生》微信小游戏工程 · Cocos Creator 3.8 + DragonBones 美术资源 / 原生逻辑配置真源",
   "packOptions": {
-    "ignore": [],
+    "ignore": [
+      {
+        "type": "folder",
+        "value": "cloudfunctions"
+      },
+      {
+        "type": "folder",
+        "value": "tests"
+      },
+      {
+        "type": "folder",
+        "value": ".workbuddy"
+      },
+      {
+        "type": "folder",
+        "value": "js"
+      },
+      {
+        "type": "folder",
+        "value": "tools"
+      },
+      {
+        "type": "folder",
+        "value": ".git"
+      },
+      {
+        "type": "folder",
+        "value": ".agents"
+      },
+      {
+        "type": "file",
+        "value": "cloud_bootstrap.js"
+      }
+    ],
     "include": []
   },
   "setting": {
@@ -33,7 +66,8 @@
       "ignore": [],
       "disablePlugins": [],
       "outputPath": ""
-    }
+    },
+    "useIsolateContext": true
   },
   "compileType": "game",
   "libVersion": "3.5.0",

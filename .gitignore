@@ -12,3 +12,19 @@ $RECYCLE.BIN/
 
 # Node.js
 node_modules/
+
+# 本机运行时快照与临时/可再生中间产物
+.runtime-bridge/
+*.bak
+tools/cloud_auth_qr.png
+tools/cloud_auth_status.png
+tools/preview_qr.png
+tools/preview_info.json
+tools/hero_layout_preview.png
+tools/loongbones_current_pose.png
+tools/spine_import/hero_0101/*.png
+tools/spine_import/hero_0101/*.json
+tools/spine_import/hero_050602/*.png
+tools/spine_import/hero_050602/*.json
+tools/spine_import/hero_050602_clean/*.png
+tools/spine_import/hero_050602_clean/*.json

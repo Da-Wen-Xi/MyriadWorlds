@@ -1,10 +1,13 @@
 # 万界长生 · 项目约定
 
 - 名称：《万界长生》（2026-12-29 定名，取代交接文档中的暂定名《牛马西游》）。
-- 目标平台：微信小游戏（手机 + PC/Mac 微信客户端），横屏 16:9，视觉统一黑底白字。
-- 最终引擎：Cocos Creator 3.8；换装方案为原生节点父子挂点 + AnimationClip 关键帧 + SpriteFrame 替换（不用 Spine / DragonBones）。
-- 当前 DEMO：因本机尚未安装 Cocos Creator 3.8，按用户选择先以微信小游戏原生 Canvas 工程跑通「战斗闭环 + 挂点换装」，配置与节点树均按 Cocos 3.8 规格设计，便于后续迁移。
-- 铁律：所有角色/技能/敌人/关卡数值集中在 `js/config/battle_config.js`，逻辑不写死；节点名（尤其 HandSocket）为动画轨道路径，确定后不可重命名或移动。
-- 微信 AppID：`wx99070c6c0dac4801`（不要用 `touristappid`，云开发不支持游客模式）。
-- 后端：微信云开发（`wx.cloud`），`cloudfunctionRoot: "cloudfunctions/"`；`login` 云函数返回 openid，`player_save` 集合以 openid 为 `_id`、权限「仅创建者可读写」，本地 `wx.setStorageSync` 即时写 + 云端异步同步，env 使用 `wx.cloud.DYNAMIC_CURRENT_ENV`。
-- 回归自测：`node tests/smoke_test.js`（6 项）。
+- 目标平台：微信小游戏（手机 + PC/Mac 微信客户端），**竖屏 540×960（9:16）**，上下对峙（敌人在上、我方在下），视觉统一黑底白字，PC 等比居中留黑、可拉伸窗口。
+- 目录职责（2026-12-29 用户定版）：`MyriadWorlds` 是**唯一微信小游戏工程目录**（微信开发者工具直接导入此目录运行/预览/上传），同时保留原生逻辑与配置真源（`js/`、`tools/`、`tests/`）；`MyriadWorlds_ART` 只是**美术资源/Cocos 工程**（LoongBones、Cocos 场景、龙骨图集、构建来源）。Cocos 构建产物通过 `tools/import_cocos_to_game.js` 导入 `MyriadWorlds` 根目录，不覆盖原生真源目录。
+- 引擎：本机已装 Cocos Creator 3.8.8（`/Applications/Cocos/Creator/3.8.8/CocosCreator.app`）。数值真源仍在原生 `js/config/*`，同步到 Cocos `assets/resources/config/*`（SHA256 契约）。
+- 人物/换装方案：LoongBones 建模 → DragonBones 5.5 图集（`wanjie_hero_ske.json`/`_tex.json`/`_tex.png`，由 `tools/build_dragonbones_atlas.py` 把矢量 shape 栅格化为 image display）→ Cocos `ArmatureDisplay` 渲染。人物 6 部件与武器分离，武器独立挂 `HandSocket` 骨骼的 `Weapon` 插槽；节点名（尤其 `RoleRoot/ArmFront/HandSocket`）为动画轨道路径，确定后不可重命名或移动。
+- 数值真源：`js/config/battle_config.js`（同步为 Cocos `assets/resources/config/battle_config.json`），逻辑不写死；布局真源 `js/config/layout.js`。
+- 微信 AppID：`wx99070c6c0dac4801`（不用 `touristappid`）。
+- 后端：微信云开发，环境 `myriadworlds-d1gnipk9f3da94280`；新环境为云函数 V2（IDE V1 部署报 `ResourceNotFound.Namespace`），故采用**纯云数据库**：`player_save` 集合权限「仅创建者可读写」，按 `_openid` 隔离，`where({}).orderBy('updatedAt','desc').limit(1).get()` → 无记录 `add()` / 有则 `doc(_id).update()`；本地 `wx.setStorageSync` 即写（key `wanjie_changsheng_save_v1`），env 用 `wx.cloud.DYNAMIC_CURRENT_ENV`。`cloudfunctions/login` 仅作备用。
+- 同步与构建：`node tools/sync_to_cocos.js` → `node tools/generate_cocos_project.js`（场景/`.meta`/`build-config.json`）→ `CocosCreator --no-sandbox --project MyriadWorlds_ART --build "configPath=.../build-config.json;startScene=eccc56b8-bb84-58b5-a1e8-263afa4a5d1a"`（须先清 `ELECTRON_RUN_AS_NODE`/`NODE_OPTIONS`，退出码 36 为成功）→ `node tools/patch_wechat_build.js <build/wechatgame/wechatgame>` → `node tools/verify_cocos_align.js`（8/8）→ `node tools/import_cocos_to_game.js`（导入到 `MyriadWorlds` 根，合并 project.config.json、排除原生目录打包）→ `wechatwebdevtools.app/Contents/MacOS/cli open --project /Users/mac/Desktop/MyriadWorlds --port 63072`。
+- 回归自测：原生 `node tests/smoke_test.js`（8/8）；Cocos 对齐与构建 `node tools/verify_cocos_align.js`（8/8，含 50 局双关卡×剑杖逐事件同构对比）。
+- 云开发接入（2026-12-29）：按 `https://docs.cloudbase.net/skill.md` 国内站接入；用户级 CloudBase Skills `~/.workbuddy/skills/cloudbase/`，`@cloudbase/cli` 3.10.1 已登录（环境级凭证，`tcb env use myriadworlds-d1gnipk9f3da94280`）。环境为 PG 模式；PG 存储桶与 RLS 用 `tcb db execute` 管理，已建 `heroes` 桶（public=true）+ `heroes_public_read` 策略。上传：`tcb storage objects upload <local> heroes/wanjie_hero/<name> -b heroes -e myriadworlds-d1gnipk9f3da94280 --upsert`；主包纯代码（3037KB），美术资源走 `tools/hero_cloud_config.json` 的 fileIdPrefix + publicBaseUrl 双路下载并缓存。

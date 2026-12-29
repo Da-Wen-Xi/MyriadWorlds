@@ -1,5 +1,6 @@
-// 微信云开发存档层：本地 wx.setStorageSync 即时写入 + 云端 player_save 集合按 openid 同步
-// 云开发未开通 / 云函数未部署时保持本地存档可用，状态显示在顶栏，不静默假装已上云。
+// 微信云开发存档层：本地 wx.setStorageSync 即时写入 + 云端 player_save 集合按 _openid 同步
+// 集合权限设为「仅创建者可读写」，由微信数据库保证按用户隔离，无需云函数取 openid。
+// 云开发未开通 / 集合未建时保持本地存档可用，状态显示在顶栏，不静默假装已上云。
 
 const local = require('./save.js');
 const defaultConfig = require('../config/cloud_config.js');
@@ -11,8 +12,8 @@ class CloudSave {
     this.statusText = '本地存档';
     this.listeners = [];
     this.onRemoteApply = null;
-    this.openid = null;
     this.db = null;
+    this.remoteDocId = null;
     this.timer = null;
     this.ready = false;
     this.hasWxCloud = typeof wx !== 'undefined' && !!(wx && wx.cloud && wx.cloud.init);
@@ -50,19 +51,21 @@ class CloudSave {
   }
 
   push() {
-    if (!this.ready || !this.db || !this.openid) return Promise.resolve(false);
+    if (!this.ready || !this.db) return Promise.resolve(false);
     const data = Object.assign({}, local.load(), { updatedAt: Date.now() });
-    return this.db.collection(this.cfg.collection)
-      .doc(this.cfg.docIdFromOpenId(this.openid))
-      .set({ data })
-      .then(() => {
-        this.setStatus('cloud', '云同步正常');
-        return true;
-      })
-      .catch(() => {
-        this.setStatus('offline', '离线存档·云端写入失败');
-        return false;
-      });
+    const col = this.db.collection(this.cfg.collection);
+    const task = this.remoteDocId
+      ? col.doc(this.remoteDocId).update({ data })
+      : col.add({ data }).then(res => {
+          this.remoteDocId = res && res._id ? res._id : null;
+        });
+    return task.then(() => {
+      this.setStatus('cloud', '云同步正常');
+      return true;
+    }).catch(() => {
+      this.setStatus('offline', '离线存档·云端写入失败，请检查集合权限');
+      return false;
+    });
   }
 
   init() {
@@ -79,15 +82,13 @@ class CloudSave {
       return Promise.resolve(false);
     }
 
-    return wx.cloud.callFunction({ name: this.cfg.loginFunction })
+    // 「仅创建者可读写」下 where({}) 只返回当前用户自己的文档
+    return this.db.collection(this.cfg.collection)
+      .where({}).orderBy('updatedAt', 'desc').limit(1).get()
       .then(res => {
-        const openid = res && res.result && res.result.openid;
-        if (!openid) throw new Error('login 云函数未返回 openid');
-        this.openid = openid;
-        return this.db.collection(this.cfg.collection).doc(openid).get();
-      })
-      .then(docRes => {
-        const remote = docRes && docRes.data ? docRes.data : null;
+        const list = res && res.list ? res.list : [];
+        const remote = list.length ? list[0] : null;
+        this.remoteDocId = remote ? remote._id : null;
         const localData = local.load();
         if (remote && (remote.updatedAt || 0) > (localData.updatedAt || 0)) {
           const merged = local.save({
@@ -104,7 +105,7 @@ class CloudSave {
       })
       .catch(() => {
         this.ready = false;
-        this.setStatus('offline', '离线存档·请部署 login 云函数并建 player_save 集合');
+        this.setStatus('offline', '离线存档·请建 player_save 集合并设仅创建者可读写');
         return false;
       });
   }

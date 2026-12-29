@@ -1,0 +1,13 @@
+{
+  "heroes": {
+    "wanjie_hero": {
+      "cloudPrefix": "heroes/wanjie_hero/",
+      "files": [
+        "ske.json",
+        "tex.json",
+        "tex.png"
+      ],
+      "bytes": 445760
+    }
+  }
+}

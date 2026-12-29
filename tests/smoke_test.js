@@ -6,6 +6,7 @@ const config = require('../js/config/battle_config.js');
 const { Battle, STATE } = require('../js/core/battle.js');
 const { DemoScene } = require('../js/game/demo_scene.js');
 const { Renderer, BUTTONS } = require('../js/render/renderer.js');
+const { W, H, LAYOUT } = require('../js/config/layout.js');
 
 let pass = 0;
 function ok(name) { pass++; console.log('[OK] ' + name); }
@@ -66,6 +67,8 @@ function ok(name) { pass++; console.log('[OK] ' + name); }
   const store = {};
   const save = { load: () => Object.assign({}, store), save: p => Object.assign(store, p) };
   const scene = new DemoScene(config, save).init();
+  assert.ok(scene.enemyRole.root.y < scene.playerRole.root.y, '敌方在上、我方在下');
+  assert.ok(scene.enemyRole.root.scaleX < 0, '敌方水平镜像形成对峙');
   scene.battle.setRng(() => 0.99);
   let guard = 0;
   while (scene.battle.state !== STATE.VICTORY && guard++ < 400) {
@@ -100,6 +103,10 @@ function ok(name) { pass++; console.log('[OK] ' + name); }
   const renderer = new Renderer().setup(canvas, { windowWidth: 1280, windowHeight: 720, pixelRatio: 2 });
   const scene = new DemoScene(config, { load: () => ({}), save: () => {} }).init();
   renderer.draw(scene.getRenderState());
+  assert.strictEqual(W, 540);
+  assert.strictEqual(H, 960);
+  assert.strictEqual(renderer.scale, 0.75); // PC 1280x720 下竖屏等比缩放
+  assert.strictEqual(renderer.offsetX, (1280 - W * 0.75) / 2);
   assert.strictEqual(canvas.width, 2560);
   const b = BUTTONS.equip;
   const center = { x: b.x + b.w / 2, y: b.y + b.h / 2 };
@@ -108,16 +115,17 @@ function ok(name) { pass++; console.log('[OK] ' + name); }
   const screenY = renderer.offsetY + center.y * renderer.scale;
   const p = renderer.toLogical(screenX, screenY);
   assert.strictEqual(renderer.hitButton(p.x, p.y), 'equip');
-  ok('黑底白字 Canvas 绘制 / 16:9 缩放 / 按钮命中换算');
+  ok('黑底白字 Canvas 绘制 / 竖屏 9:16 等比居中 / 按钮命中换算');
 }
 
-// 5/6. 微信云开发存档层（mock wx.cloud）
+// 5/6/7. 微信云开发存档层（mock wx.cloud，集合权限「仅创建者可读写」）
 async function testCloud() {
   const mem = {};
-  const remoteDb = {
-    'o_test_openid': { _id: 'o_test_openid', stageIndex: 1, weaponId: 'spirit_staff', showAnchor: false, wins: 7, updatedAt: 999999 }
-  };
+  let remoteDocs = [
+    { _id: 'doc_1', _openid: 'o_test_openid', stageIndex: 1, weaponId: 'spirit_staff', showAnchor: false, wins: 7, updatedAt: 999999 }
+  ];
   let pushed = null;
+  let mode = 'ok';
   global.wx = {
     getStorageSync: k => mem[k],
     setStorageSync: (k, v) => { mem[k] = v; },
@@ -127,45 +135,129 @@ async function testCloud() {
       init: () => {},
       database: () => ({
         collection: () => ({
+          where: () => ({
+            orderBy: () => ({
+              limit: () => ({
+                get: () => mode === 'fail'
+                  ? Promise.reject(new Error('collection not exists'))
+                  : Promise.resolve({ list: remoteDocs.slice() })
+              })
+            })
+          }),
           doc: id => ({
-            get: () => Promise.resolve({ data: remoteDb[id] || null }),
-            set: ({ data }) => { pushed = Object.assign({}, data); remoteDb[id] = pushed; return Promise.resolve(); }
-          })
+            update: ({ data }) => {
+              pushed = Object.assign({}, data);
+              remoteDocs = remoteDocs.map(d => d._id === id ? Object.assign({}, d, pushed) : d);
+              return Promise.resolve();
+            }
+          }),
+          add: ({ data }) => {
+            pushed = Object.assign({}, data);
+            remoteDocs.push(Object.assign({ _id: 'doc_new' }, pushed));
+            return Promise.resolve({ _id: 'doc_new' });
+          }
         })
-      }),
-      callFunction: () => Promise.resolve({ result: { openid: 'o_test_openid', appid: 'wx99070c6c0dac4801' } })
+      })
     }
   };
 
   const { CloudSave } = require('../js/core/cloud_save.js');
-  const cs = new CloudSave({ enabled: true, env: 'dyn-env', collection: 'player_save', loginFunction: 'login', syncDebounceMs: 5 });
+  const cs = new CloudSave({ enabled: true, env: 'dyn-env', collection: 'player_save', syncDebounceMs: 5 });
   let applied = null;
   cs.onRemoteApply = d => { applied = d; };
   const okInit = await cs.init();
   assert.strictEqual(okInit, true);
   assert.strictEqual(cs.status, 'cloud');
-  assert.strictEqual(cs.openid, 'o_test_openid');
+  assert.strictEqual(cs.remoteDocId, 'doc_1');
   assert.strictEqual(applied.weaponId, 'spirit_staff');
   assert.strictEqual(cs.load().stageIndex, 1);
   cs.save({ wins: 8 });
   await new Promise(r => setTimeout(r, 40));
   assert.ok(pushed && pushed.wins === 8 && pushed._id === undefined);
-  ok('微信云开发：login 云函数取 openid / 按 openid 拉取并应用云端存档 / 防抖回写');
+  ok('微信云开发：拉取并应用本人云端存档 / 防抖 update 回写');
 
-  // 6. 云函数缺失时降级为本地存档并给出明确状态
-  global.wx.cloud.callFunction = () => Promise.reject(new Error('function not found'));
-  const cs2 = new CloudSave({ enabled: true, env: 'dyn-env', collection: 'player_save', loginFunction: 'login', syncDebounceMs: 5 });
+  // 6. 集合未建或权限未开时降级为本地存档并给出明确状态
+  mode = 'fail';
+  const cs2 = new CloudSave({ enabled: true, env: 'dyn-env', collection: 'player_save', syncDebounceMs: 5 });
   const ok2 = await cs2.init();
   assert.strictEqual(ok2, false);
   assert.strictEqual(cs2.status, 'offline');
   assert.ok(cs2.statusText.indexOf('离线存档') >= 0);
   assert.strictEqual(cs2.load().wins, 8);
-  delete global.wx;
   ok('云开发不可用时本地存档保底且状态可见');
+
+  // 7. 首次游玩云端无记录：add 新建存档
+  mode = 'ok';
+  remoteDocs = [];
+  pushed = null;
+  const cs3 = new CloudSave({ enabled: true, env: 'dyn-env', collection: 'player_save', syncDebounceMs: 5 });
+  const ok3 = await cs3.init();
+  assert.strictEqual(ok3, true);
+  assert.strictEqual(cs3.status, 'cloud');
+  assert.strictEqual(cs3.remoteDocId, 'doc_new');
+  assert.ok(pushed && pushed.updatedAt > 0 && pushed._id === undefined);
+  delete global.wx;
+  ok('首次游玩云端无记录时正常 add 创建存档');
+}
+
+// 8. 入口输入分发：DOM/WX 双路绑定与去重（覆盖开发者工具模拟器）
+function testInput() {
+  const noop = () => {};
+  const ctx = new Proxy({
+    setTransform: noop, transform: noop, save: noop, restore: noop,
+    fillRect: noop, strokeRect: noop, beginPath: noop, moveTo: noop,
+    lineTo: noop, arc: noop, closePath: noop, fill: noop, stroke: noop,
+    fillText: noop, globalAlpha: 1, fillStyle: '', strokeStyle: '', lineWidth: 1, font: '', textAlign: ''
+  }, { get: (t, k) => (k in t ? t[k] : noop) });
+  const mem = {};
+  const canvas = { width: 0, height: 0, getContext: () => ctx, onTouchStart: noop };
+  let wxTouch = null, wxKey = null, domKey = null;
+  global.wx = {
+    createCanvas: () => canvas,
+    getSystemInfoSync: () => ({ windowWidth: 1280, windowHeight: 720, pixelRatio: 1 }),
+    getStorageSync: k => mem[k],
+    setStorageSync: (k, v) => { mem[k] = v; },
+    removeStorageSync: k => { delete mem[k]; },
+    onTouchStart: cb => { wxTouch = cb; },
+    onKeyDown: cb => { wxKey = cb; },
+    onWindowResize: noop,
+    setPreferredFramesPerSecond: noop
+  };
+  global.document = { addEventListener: (ev, cb) => { if (ev === 'keydown') domKey = cb; } };
+  let frames = 0;
+  global.requestAnimationFrame = cb => { if (frames++ < 2) setTimeout(() => cb(), 0); };
+
+  require('../js/main.js');
+  const store = require('../js/core/save.js');
+  assert.strictEqual(typeof domKey, 'function');
+  assert.strictEqual(typeof wxKey, 'function');
+  assert.strictEqual(typeof wxTouch, 'function');
+
+  const before = store.load().weaponId;
+  domKey({ key: 'q', target: { tagName: 'CANVAS' } });
+  const afterQ = store.load().weaponId;
+  assert.notStrictEqual(afterQ, before);
+  // 100ms 内 wx.onKeyDown 再派发同一键，应被去重
+  wxKey({ key: 'Q' });
+  assert.strictEqual(store.load().weaponId, afterQ);
+
+  const anchorBefore = store.load().showAnchor;
+  wxKey({ key: 'a' });
+  assert.strictEqual(store.load().showAnchor, !anchorBefore);
+
+  const r = new Renderer().setup(canvas, { windowWidth: 1280, windowHeight: 720, pixelRatio: 1 });
+  const b = BUTTONS.equip;
+  wxTouch({ touches: [{ clientX: r.offsetX + (b.x + b.w / 2) * r.scale, clientY: r.offsetY + (b.y + b.h / 2) * r.scale }] });
+  assert.notStrictEqual(store.load().weaponId, afterQ);
+
+  delete global.wx;
+  delete global.document;
+  ok('入口输入：DOM/wx 双路键盘 + 双路触摸与去重');
 }
 
 testCloud().then(() => {
-  console.log('\nSMOKE_TEST_PASS ' + pass + '/6');
+  testInput();
+  console.log('\nSMOKE_TEST_PASS ' + pass + '/8');
 }).catch(e => {
   console.error(e);
   process.exit(1);

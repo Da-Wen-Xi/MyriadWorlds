@@ -5,14 +5,18 @@ const { Battle, STATE } = require('../core/battle.js');
 const { createRole } = require('./role.js');
 const equipment = require('../config/equipment.js');
 const animationData = require('../config/animations.js');
+const { LAYOUT } = require('../config/layout.js');
 
 class DemoScene {
   constructor(config, saveApi) {
     this.config = config;
     this.saveApi = saveApi || { load: () => ({}), save: () => ({}) };
     this.battle = new Battle(config);
-    this.playerRole = createRole({ x: 260, y: 412, scale: 1.25 });
-    this.enemyRole = createRole({ x: 570, y: 412, scale: 1.25, isEnemy: true, weaponId: 'wooden_sword' });
+    const p = LAYOUT.player;
+    const e = LAYOUT.enemy;
+    this.playerRole = createRole({ x: p.x, y: p.y, scale: p.scale });
+    this.enemyRole = createRole({ x: e.x, y: e.y, scale: e.scale, isEnemy: true, weaponId: 'wooden_sword' });
+    if (e.mirror) this.enemyRole.root.scaleX = -e.scale; // 上下对峙时敌方水平镜像
     this.floaters = [];
     this.busy = false;
     this.enemyDelay = 0;
@@ -67,10 +71,9 @@ class DemoScene {
   }
 
   spawnFloater(targetSide, value, isCrit) {
-    const x = targetSide === 'enemy' ? 570 : 260;
-    const y = 248;
+    const pos = LAYOUT.floater[targetSide] || LAYOUT.floater.enemy;
     this.floaters.push({
-      x, y, text: `-${value}${isCrit ? ' 暴击!' : ''}`,
+      x: pos.x, y: pos.y, text: `-${value}${isCrit ? ' 暴击!' : ''}`,
       crit: !!isCrit, life: 1.1, maxLife: 1.1
     });
   }
