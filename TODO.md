@@ -1,27 +1,30 @@
 # 万界长生 · TODOLIST
 
-> 更新于 2026-12-29 · 对应提交 `36512aa`（master 已推送至 `https://github.com/Da-Wen-Xi/MyriadWorlds.git`）
+> 更新于 2026-12-29 20:35（新终端 `/Users/star/Desktop/MyriadWorlds`）· 远端 `https://github.com/Da-Wen-Xi/MyriadWorlds.git` master
 > 换终端后：clone 仓库 → 按下方「环境恢复」配好工具链 → 从 P0 继续。
 
 ## 当前基线（已验收）
 
 | 项 | 状态 |
 |---|---|
-| 主包体积 | 3037.6 KB / 4096 KB（`node tools/check_package_size.js`） |
-| 预览编译 | 3.1 MB，`cli preview` 无 80051 |
+| 主包体积 | 3074.2 KB / 4096 KB（`node tools/check_package_size.js`） |
+| 预览编译 | 3.1 MB，`cli preview` 无 80051；新终端已通过 `wechat-devtools` MCP 冷启动并实测骨骼人物显示（2026-12-29 21:18） |
 | 人物显示 | hero_050602 骨骼人物完整显示，`[DB-CLOUD] 214759 74 2288 2336` |
 | 待机动作 | 125 通道持续无缝循环（`playTimes=0` + `playAnimation('idle', 0)`，引擎态 `isPlaying=true` 跨 2.67s 周期回绕），两个角色均挂载成功、无 `socketNode` 报错 |
-| 自测 | `node tests/smoke_test.js` 8/8；`node tools/verify_cocos_align.js` 8/8 |
+| 战斗界面 | **水墨仙侠 · 上下对峙**（2026-12-29 21:35 定版）：天空/远山/云雾/楼阁/土色地面、第 N 回合标题、红橙 HP + 蓝 MP + buff 图标、米色战报面板、2×3 技能格 + 圆形灵气池；模拟器实拍 + 点击普攻 80→64 验证通过 |
+| 自测 | `node tests/smoke_test.js` 8/8；`node tests/hero_loader_test.js` 9/9；`node tests/battle_ui_test.js` 5/5；`node tools/verify_cocos_align.js` 8/8（需 `MyriadWorlds_ART`） |
 | 云存储 | `heroes` 桶公开读，三件套 HTTP 200，客户端双路下载 + 本地缓存 |
+| 多角色加载 | **已完成 P0.1**：清单驱动 + 双角色独立资产 + LRU（4 目录 / 24MB）+ 旧 cacheTag 清理 |
 
 ---
 
 ## P0 · 决定后续 83 套能否「导入即上云即用」
 
-### [ ] 1. 客户端加载器清单驱动（多角色切换）
-- 现状：`tools/patch_wechat_build_assets.js` 内注入的加载器硬编码 `HERO="wanjie_hero"`。
-- 目标：改为读取 `tools/hero_packs/manifest.json`（或云端 manifest），按传入 `hero_id` 下载三件套，缓存到 `wx.env.USER_DATA_PATH/hero_assets/<hero_id>_<cacheTag>/`，加本地缓存 LRU 与清理策略。
-- 验收：切换两个不同 `hero_id` 均能独立显示，重复加载命中本地缓存，主包体积不增长。
+### [x] 1. 客户端加载器清单驱动（多角色切换）
+- 已落地：`tools/hero_loader_runtime.js`（运行时源码生成器，ART 与游戏根共用）、`tools/patch_game_loader.js`（无 ART 终端可直接注入游戏根 `assets/main/index.js`）、`tests/hero_loader_test.js`（8/8，模拟 wx/Cocos 直接执行真实注入代码）。
+- 能力：主包仅嵌入 `tools/hero_packs/manifest.json` + 云配置；`loadHeroAssets(heroId[, otherHeroId])` 按 `hero_id` 下载三件套到 `wx.env.USER_DATA_PATH/hero_assets/<hero_id>_<cacheTag>/`；每个英雄独立 `DragonBonesAsset`/`DragonBonesAtlasAsset`/`Texture2D` 与 `_uuid`；缓存索引 `index.json` 按 LRU（最多 4 英雄 / 24MB）淘汰并清理旧 `cacheTag`；敌我双角色默认取 `manifest.defaultHero`，运行时可用 `GameGlobal.wanjieHeroLoader.switchPair(enemy, player)` 切换并持久化到 `wanjie_hero_pair`。
+- 验收：`tests/hero_loader_test.js` 9/9 通过（双 hero 独立显示、并行敌我加载、重复命中缓存、LRU 与旧 tag 清理、云端失败降级公网、`http://usr` 目录自动创建与 saveFile 失败回退、包体门控）。
+- 21:05 修复模拟器 `readFileSync:fail no such file or directory http://usr/hero_assets/wanjie_hero_v5/ske.json`：微信真机 `USER_DATA_PATH` 是 `http://usr`，新加载器漏了 `mkdirSync` 建目录导致 `saveFile` 失败；已在 `hcLoad` 先 `mkdirSync(hcRoot(), true)` 与 `mkdirSync(dir, true)`，并改为从 `hcFetch` 返回的实际路径读取（saveFile 失败直接回退临时文件且不写缓存索引），测试桩同步改为真实 `http://usr` 严格目录语义。
 
 ### [ ] 2. Cocos 引擎裁剪（低风险、收益确定）
 - 先备份 `MyriadWorlds_ART/settings/v2/packages/engine.json`。
@@ -29,10 +32,10 @@
 - 收益预估：`cocos-js` 2314.6 KB → 约 1.6~1.9 MB，连带移除 `spine-CC34fKUR.wasm` 200.4 KB + `spine.wasm-*.js` 22.2 KB，主包有望落到约 2.1 MB（**推算，须实测**）。
 - 验收：重跑 Cocos 构建 → `node tools/patch_wechat_build_assets.js` → `node tools/import_cocos_to_game.js` → `node --check assets/main/index.js` → `cli preview` → 模拟器确认骨骼人物与动画仍正常；失败即回滚备份。
 
-### [ ] 3. 配置微信开发者工具 Skill（自动化预览验收）
-- 在微信开发者工具菜单导出 Skill 导入 Agent，或运行 `wechatide` 取得 Skill 路径；首次授权弹窗点「允许」。
-- 验收语：「检查开发者工具是否已登录，然后打开这个小程序并预览」。
-- 临时替代：`/Applications/wechatwebdevtools.app/Contents/MacOS/cli open --project /Users/mac/Desktop/MyriadWorlds`（注意 `preview` 的 `--qr-output` / `--info-output` 必须在工程目录内，放 `/tmp` 会报 code 17）。
+### [x] 3. 配置微信开发者工具 Skill（自动化预览验收）
+- ✅ `~/.workbuddy/mcp.json` 已写入 `wechat-devtools`（`wechatide mcp --token=...`），首次授权弹窗已点「允许」。
+- ✅ 验收通过：「检查开发者工具是否已登录，然后打开这个小程序并预览」→ 冷启动项目窗口后 `simulator_screenshot` 591×1280 确认敌我两个骨骼人物完整渲染；运行时缓存 `http://usr/hero_assets/wanjie_hero_v5/` 三件套 214955/4574/226427 与云端一致，无占位绘制、无 `readFileSync` 报错。
+- 注：热 `simulator_refresh` 可能留下空白 2×2 截图，需 `close_project_window` + `open_project_window` 冷启动恢复画布。
 
 ---
 
@@ -77,8 +80,21 @@
 | 云端配置 | `tools/hero_cloud_config.json`（`cacheTag` 当前 `v5`，每次更新云端资源须递增） |
 | CLI 授权 | 安装 `@cloudbase/cli` 后运行 `tcb login --flow web`，管理员微信扫码 + 「跳过，以后设置」，再 `tcb env use myriadworlds-d1gnipk9f3da94280` |
 | 未入库文件 | `.runtime-bridge/`（本机快照）、`cloudfunctions/login/node_modules/`、`tools/spine_import/` 中间 PNG/JSON、临时二维码与截图、`.bak` 备份 |
+| 路径自适应 | 工具默认用同级 `../MyriadWorlds_ART`，也可设 `MYRIADWORLDS_ART=<绝对路径>`；Cocos 路径可用 `COCOS_CREATOR_APP` 覆盖。**无 ART 时只跑** `node tests/smoke_test.js && node tests/hero_loader_test.js && node tools/check_package_size.js` |
+
+### 本机（`/Users/star`）缺失项，需补齐才能继续 P0.2 / P1.6
+- `MyriadWorlds_ART` 与 Cocos Creator 3.8.8 未拷贝/安装 → P0.2 引擎裁剪、Cocos 重建、`verify_cocos_align.js` 均暂不可用。
+- `@cloudbase/cli` 3.11.0 已安装、`tcb login --flow web` 成功、`tcb env use myriadworlds-d1gnipk9f3da94280` 已设默认环境，并已写入 `cloudbase` stdio MCP；但当前 CLI 登录账号与旧环境所属账号不同（`DescribeEnvs user not exist`），CLI 侧列环境/存储不可用，需环境级 API Key 才能 CLI 管理 → P1.6 83 套立绘上云需该 Key 或旧终端凭证。小程序端 `wx.cloud` 走 `DYNAMIC_CURRENT_ENV` 正常，公网三件套 HTTP 200。
+- 龙骨 MCP：✅ 已写入 `~/.workbuddy/mcp.json`（用户 20:53 提供专属链接，握手通过、`loongbones-mcp` 94 工具可见）；需在连接器管理页右上角「自定义连接器」点「信任」后在当前会话生效。
+- 微信开发者工具：✅ 已通过 `wechat-devtools` MCP 自动化验收（见 P0.3），不再依赖旧 CLI 服务端口。
 
 ## 今日提交说明
 
 - 提交 `36512aa`：83 个文件、5288 行新增、3.91 MB 树体积；工作区干净。
 - `.gitignore` 已排除本机运行时快照、依赖目录、可再生中间产物与临时截图，避免换终端 clone 拖慢。
+
+## 明日续接（2026-12-30 02:51 · 方向已纠正）
+- **龙骨编辑器已停在 1003 骨架模式**（`workId=D0gnU_Sa` / 骨架 `hero_050602_cle50602`，MCP 已连接）。
+- 下一阶段按「骨架模式逐件驱动图片」做动作，不要再只旋转 `yougebo/youbi/youshou2/wuqi` 四根骨或直接删帧压缩 1002 的 `skill0`。
+- 先用 `tools/study_1003_skeleton.py` 产出的 `tools/hero_packs/1003_skeleton_study.json` 查每片图片 → 所属骨骼 → image/mesh → 本地 transform；在动画模式下逐帧联合驱动右臂链 + 白金大袖/肩甲/飘带对应骨骼与槽位 `update_slot_transform`，必要时补 FFD。
+- 1002 的 `skill0`（38 帧、126 骨/36 槽/4 FFD、金色月牙弧光 f15）仅作参考学习，已清理错误实验动画 `skill0_learn12`。

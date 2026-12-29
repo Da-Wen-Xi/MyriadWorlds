@@ -7,14 +7,29 @@ const path = require('path');
 const crypto = require('crypto');
 
 const SRC = path.resolve(__dirname, '..');
-const ART = path.resolve(process.argv[2] || '/Users/mac/Desktop/MyriadWorlds_ART');
+const ART = path.resolve(process.argv[2] || process.env.MYRIADWORLDS_ART || path.join(SRC, '..', 'MyriadWorlds_ART'));
 const RES = path.join(ART, 'assets/resources/config');
 const BUILD = path.join(ART, 'build/wechatgame/wechatgame');
-const TS_LIB = '/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/app.asar.unpacked/node_modules/typescript';
+const COCOS_APP = process.env.COCOS_CREATOR_APP || '/Applications/Cocos/Creator/3.8.8/CocosCreator.app';
+const TS_CANDIDATES = [
+  path.join(COCOS_APP, 'Contents/Resources/app.asar.unpacked/node_modules/typescript'),
+  (() => { try { return path.dirname(require.resolve('typescript/package.json')); } catch (_) { return ''; } })(),
+];
+const TS_LIB = TS_CANDIDATES.find(p => p && fs.existsSync(path.join(p, 'lib', 'typescript.js'))) || '';
 
 let pass = 0;
 function ok(label) { pass++; console.log('  ✓ ' + label); }
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
+if (!fs.existsSync(RES)) {
+  console.error('未找到 Cocos 美术工程：' + ART);
+  console.error('请将 MyriadWorlds_ART 放在同级目录，或设置环境变量 MYRIADWORLDS_ART=<美术工程路径>；');
+  console.error('仅游戏工程环境请改跑：node tests/smoke_test.js && node tests/hero_loader_test.js');
+  process.exit(2);
+}
+if (!TS_LIB) {
+  console.error('未找到 TypeScript 编译器，请安装 Cocos Creator 3.8.8 或 npm i -D typescript。');
+  process.exit(2);
+}
 
 // 1. 配置同源哈希
 console.log('\n[1] 配置同源校验');

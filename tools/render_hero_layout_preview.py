@@ -5,10 +5,13 @@
 """
 import json
 import math
+import os
 import sys
 from PIL import Image, ImageDraw
 
-sys.path.insert(0, '/Users/mac/Desktop/MyriadWorlds/tools')
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ART = os.environ.get('MYRIADWORLDS_ART') or os.path.abspath(os.path.join(ROOT, '..', 'MyriadWorlds_ART'))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import build_dragonbones_hero_assets as B
 
 W, H = 540, 960
@@ -17,10 +20,10 @@ OFF_X = 12.0           # HERO_OFFSET_X
 OFF_Y = 77.8           # HERO_OFFSET_Y
 ROOT_SCALE = 1.45      # layout.json enemy/player scale
 
-SKE = '/Users/mac/Desktop/MyriadWorlds/tools/assets_src/wanjie_hero_ske.json'
-TEX = '/Users/mac/Desktop/MyriadWorlds_ART/assets/resources/dragonbones/wanjie_hero/wanjie_hero_tex.json'
-PNG = '/Users/mac/Desktop/MyriadWorlds_ART/assets/resources/dragonbones/wanjie_hero/wanjie_hero_tex.png'
-OUT = '/Users/mac/Desktop/MyriadWorlds/tools/hero_layout_preview.png'
+SKE = os.path.join(ROOT, 'tools', 'assets_src', 'wanjie_hero_ske.json')
+TEX = os.path.join(ART, 'assets', 'resources', 'dragonbones', 'wanjie_hero', 'wanjie_hero_tex.json')
+PNG = os.path.join(ART, 'assets', 'resources', 'dragonbones', 'wanjie_hero', 'wanjie_hero_tex.png')
+OUT = os.path.join(ROOT, 'tools', 'hero_layout_preview.png')
 
 
 def main():

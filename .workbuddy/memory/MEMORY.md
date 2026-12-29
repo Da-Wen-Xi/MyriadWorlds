@@ -1,8 +1,11 @@
 # 万界长生 · 项目约定
 
 - 名称：《万界长生》（2026-12-29 定名，取代交接文档中的暂定名《牛马西游》）。
-- 目标平台：微信小游戏（手机 + PC/Mac 微信客户端），**竖屏 540×960（9:16）**，上下对峙（敌人在上、我方在下），视觉统一黑底白字，PC 等比居中留黑、可拉伸窗口。
+- 目标平台：微信小游戏（手机 + PC/Mac 微信客户端），**竖屏 540×960（9:16）**，上下对峙（敌人在上、我方在下），PC 等比居中留黑、可拉伸窗口。
+- 战斗视觉（2026-12-29 21:35 用户定版，取代原「黑底白字」约定）：水墨仙侠淡彩、参考图同款布局改竖屏上下格式——淡青天空/三层远山/云雾/楼阁/土色地面、居中「第 N 回合」金棕标题、红橙 HP + 蓝 MP + 5 色 buff 图标、米色战报面板（看墙/结果 + 红字日志）、底部 2×3 技能格 + 圆形灵气池。真源 `js/config/layout.js` 的 `uiSkin`；Cocos 运行包由 `node tools/rebuild_game_bundle.js` 一键重放 loader + `tools/patch_battle_ui.js`；原生 Canvas 由 `js/render/renderer.js` 同步。
+- **Cocos 压缩包补丁铁律**：`assets/main/index.js` 内 `o.xxx=function(){...},o.yyy=...` 是逗号表达式且末尾 `return t` 返回类；注入多方法时必须以 `},` 分隔（不可用 `};`），否则黑屏且无日志。回归用 `node tests/battle_ui_test.js`。
 - 目录职责（2026-12-29 用户定版）：`MyriadWorlds` 是**唯一微信小游戏工程目录**（微信开发者工具直接导入此目录运行/预览/上传），同时保留原生逻辑与配置真源（`js/`、`tools/`、`tests/`）；`MyriadWorlds_ART` 只是**美术资源/Cocos 工程**（LoongBones、Cocos 场景、龙骨图集、构建来源）。Cocos 构建产物通过 `tools/import_cocos_to_game.js` 导入 `MyriadWorlds` 根目录，不覆盖原生真源目录。
+- 美术素材仓库（2026-12-29）：`git@github.com:Da-Wen-Xi/MyriadWorlds_ART.git`（`main`），收录本机 `Desktop/MyriadWorlds_ART` 的 83 套 `hero/` + 348 组 `skill/`（18151 文件、约 597MB，已排除 `.DS_Store`）；桌面原始 zip 与 `D004-...83套/`、`spine特效/` 未入库。
 - 引擎：本机已装 Cocos Creator 3.8.8（`/Applications/Cocos/Creator/3.8.8/CocosCreator.app`）。数值真源仍在原生 `js/config/*`，同步到 Cocos `assets/resources/config/*`（SHA256 契约）。
 - 人物/换装方案：LoongBones 建模 → DragonBones 5.5 图集（`wanjie_hero_ske.json`/`_tex.json`/`_tex.png`，由 `tools/build_dragonbones_atlas.py` 把矢量 shape 栅格化为 image display）→ Cocos `ArmatureDisplay` 渲染。人物 6 部件与武器分离，武器独立挂 `HandSocket` 骨骼的 `Weapon` 插槽；节点名（尤其 `RoleRoot/ArmFront/HandSocket`）为动画轨道路径，确定后不可重命名或移动。
 - 数值真源：`js/config/battle_config.js`（同步为 Cocos `assets/resources/config/battle_config.json`），逻辑不写死；布局真源 `js/config/layout.js`。

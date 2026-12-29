@@ -3,36 +3,36 @@
   "packOptions": {
     "ignore": [
       {
-        "type": "folder",
-        "value": "cloudfunctions"
+        "value": "cloudfunctions",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": "tests"
+        "value": "tests",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": ".workbuddy"
+        "value": ".workbuddy",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": "js"
+        "value": "js",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": "tools"
+        "value": "tools",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": ".git"
+        "value": ".git",
+        "type": "folder"
       },
       {
-        "type": "folder",
-        "value": ".agents"
+        "value": ".agents",
+        "type": "folder"
       },
       {
-        "type": "file",
-        "value": "cloud_bootstrap.js"
+        "value": "cloud_bootstrap.js",
+        "type": "file"
       }
     ],
     "include": []

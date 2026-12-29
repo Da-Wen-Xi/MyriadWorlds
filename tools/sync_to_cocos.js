@@ -7,7 +7,7 @@ const path = require('path');
 const crypto = require('crypto');
 
 const SRC = path.resolve(__dirname, '..');
-const DST = path.resolve(process.argv[2] || '/Users/mac/Desktop/MyriadWorlds_ART');
+const DST = path.resolve(process.argv[2] || process.env.MYRIADWORLDS_ART || path.resolve(__dirname, '..', '..', 'MyriadWorlds_ART'));
 const RES = path.join(DST, 'assets', 'resources', 'config');
 
 if (!fs.existsSync(path.join(DST, 'package.json'))) {

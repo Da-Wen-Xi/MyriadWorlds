@@ -7,9 +7,10 @@ const path = require('path');
 const crypto = require('crypto');
 
 const SRC = path.resolve(__dirname, '..');
-const DST = path.resolve(process.argv[2] || '/Users/mac/Desktop/MyriadWorlds_ART');
+const DST = path.resolve(process.argv[2] || process.env.MYRIADWORLDS_ART || path.resolve(__dirname, '..', '..', 'MyriadWorlds_ART'));
 const ASSETS = path.join(DST, 'assets');
-const TEMPLATE = '/Applications/Cocos/Creator/3.8.8/CocosCreator.app/Contents/Resources/resources/3d/engine/editor/assets/default_file_content/scene/scene-2d.scene';
+const COCOS_APP = process.env.COCOS_CREATOR_APP || '/Applications/Cocos/Creator/3.8.8/CocosCreator.app';
+const TEMPLATE = path.join(COCOS_APP, 'Contents/Resources/resources/3d/engine/editor/assets/default_file_content/scene/scene-2d.scene');
 
 if (!fs.existsSync(path.join(DST, 'package.json'))) {
   throw new Error('目标目录不是 Cocos 工程: ' + DST);

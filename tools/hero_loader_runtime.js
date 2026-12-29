@@ -1,0 +1,306 @@
+#!/usr/bin/env node
+/**
+ * 清单驱动的 DragonBones 云端加载器（注入 Cocos 微信构建包的 ES5 运行时源码）。
+ *
+ * 由 tools/patch_wechat_build_assets.js（ART 构建产物）与
+ * tools/patch_game_loader.js（游戏根产物）共用，保证两端注入代码完全一致。
+ *
+ * 设计约束：
+ * - 主包只嵌入 tools/hero_packs/manifest.json 的小型清单与云环境配置，不含立绘资源。
+ * - 按 hero_id 拼出 fileID/公网 URL，下载到 wx.env.USER_DATA_PATH/hero_assets/<hero>_<cacheTag>/。
+ * - 缓存索引 index.json 记录 used 时间戳与体积，按数量/体积 LRU 清理，并删除旧 cacheTag 目录。
+ * - 每个 hero_id 构造独立的 DragonBonesAsset / DragonBonesAtlasAsset / Texture2D 实例与
+ *   唯一 _uuid，支持同时挂载两个不同角色（敌方/我方）且不串纹理。
+ */
+const fs = require('fs');
+const path = require('path');
+
+const ROOT = path.resolve(__dirname, '..');
+const CFG_PATH = path.join(__dirname, 'hero_cloud_config.json');
+const MANIFEST_PATH = path.join(__dirname, 'hero_packs', 'manifest.json');
+
+function loadInputs() {
+  const cfg = JSON.parse(fs.readFileSync(CFG_PATH, 'utf8'));
+  const manifest = JSON.parse(fs.readFileSync(MANIFEST_PATH, 'utf8'));
+  const env = cfg.env;
+  const bucket = cfg.bucket || 'heroes';
+  const tag = cfg.cacheTag || 'v5';
+  const lastHero = 'wanjie_hero';
+  const prefix = (cfg.fileIdPrefix || '').trim();
+  const publicUrl = (cfg.publicBaseUrl || '').trim();
+  const fileIdRoot = prefix.endsWith(lastHero + '/')
+    ? prefix.slice(0, -(lastHero.length + 1))
+    : 'cloud://' + env + '.' + bucket + '/heroes/';
+  const publicRoot = publicUrl.endsWith(lastHero + '/')
+    ? publicUrl.slice(0, -(lastHero.length + 1))
+    : 'https://' + env + '.api.tcloudbasegateway.com/v1/storages/object/heroes/heroes/';
+  return { cfg, manifest, env, bucket, tag, fileIdRoot, publicRoot };
+}
+
+/**
+ * 生成 execute 函数体内、loadHeroAssets 之前的辅助声明与 loadHeroAssets 方法源码。
+ * 依赖注入作用域中的局部变量：e(require)、n(resources)、t(dragonBones)、d(资源目录)。
+ */
+function buildHeroLoaderSource() {
+  const { manifest, tag, fileIdRoot, publicRoot } = loadInputs();
+  const cfgLiteral = JSON.stringify({ tag, fileIdRoot, publicRoot, maxHeroes: 4, maxBytes: 24 * 1024 * 1024 });
+  const manLiteral = JSON.stringify(manifest);
+  return `
+var HC_CFG=${cfgLiteral},HC_MAN=${manLiteral},HC_FS=null;
+GameGlobal.__heroManifest=HC_MAN;
+// 等待 ArmatureDisplay 完成 __preload/_buildArmature 后再播动画；
+// 并显式把实时骨架加入 DragonBones 时钟（onEnable 早于 __preload 时会漏注册）
+function hcPlayReady(d,anim,times){
+  var tries=0;
+  function go(){
+    if(!d)return !1;
+    var names=d.getAnimationNames?d.getAnimationNames(d.armatureName):null;
+    // 新英雄包带 stand（站立 POSE），优先于原 idle；旧英雄包无 stand/skill* 时自动降级
+    if(names&&names.length){
+      if(anim==="idle"&&names.indexOf("stand")>=0)anim="stand";
+      if(names.indexOf(anim)<0){
+        var fb=["stand","idle","pose"];
+        for(var fi=0;fi<fb.length;fi++)if(names.indexOf(fb[fi])>=0){anim=fb[fi];break}
+        if(names.indexOf(anim)<0)anim=names[0]
+      }
+    }
+    if(d._armature&&(!names||names.indexOf(anim)>=0)){
+      try{
+        var clock=d._factory&&d._factory._dragonBones&&d._factory._dragonBones.clock;
+        if(clock&&clock.add)clock.add(d._armature);
+        d.playAnimation(anim,void 0===times?0:times);
+        return !0
+      }catch(err){console.warn("[DB-PLAY]",anim,err);return !1}
+    }
+    if(d.node&&"function"===typeof setTimeout&&++tries<40)return setTimeout(go,50),!1;
+    try{d.playAnimation(anim,void 0===times?0:times)}catch(err){console.warn("[DB-PLAY]",anim,err)}
+    return !1
+  }
+  return go()
+}
+GameGlobal.__hcPlayReady=hcPlayReady;
+function hcAttachHero(e,o){
+  var n=new a("DragonBonesHero");e.root.addChild(n),
+  n.addComponent(r).setContentSize(77,135);
+  var d=n.addComponent(t.ArmatureDisplay);
+  var disp=(HC_MAN.heroes&&HC_MAN.heroes[o.heroId]&&HC_MAN.heroes[o.heroId].display)||{},
+    sc=disp.scale||0.128,dx=void 0===disp.x?12:disp.x,dy=void 0===disp.y?77.8:disp.y;
+  d.dragonAsset=o.ske,d.dragonAtlasAsset=o.atlas,d.armatureName=o.armatureName||i,
+  n.setPosition(dx,dy,0),n.setScale(sc,sc,1),n.angle=disp.angle||0,hcPlayReady(d,"idle",0);
+  var c=null,l=(d.querySocketPathByName("HandSocket")||[]).concat(d.querySocketPathByName("youshou2")||[]);
+  if(l.length>0){c=new a("DB_HandSocket"),n.addChild(c),c.addComponent(r).setContentSize(1,1);
+  var u=new t.DragonBoneSocket;u.path=l[0],u.target=c,d.sockets=[u]}
+  Object.keys(e.nodes).forEach((function(o){o!==s.RoleRoot&&o!==s.HandSocket&&(e.nodes[o].active=!1)}));
+  return{display:d,socketNode:c}
+}
+function hcClone(o){if(!o)return o;return Object.assign(Object.create(Object.getPrototypeOf(o)),o)}
+function hcFs(){return HC_FS||(HC_FS=wx.getFileSystemManager())}
+function hcRoot(){return wx.env.USER_DATA_PATH+"/hero_assets/"}
+function hcMkdir(dir){try{hcFs().mkdirSync(dir,!0)}catch(_){}}
+function hcIndex(){try{return JSON.parse(hcFs().readFileSync(hcRoot()+"index.json","utf8"))||{}}catch(_){return {}}}
+function hcSaveIndex(idx){hcMkdir(hcRoot());try{hcFs().writeFileSync(hcRoot()+"index.json",JSON.stringify(idx),"utf8")}catch(_){}}
+function hcRm(dir){var F=hcFs();try{F.rmdirSync(dir,{recursive:!0});return !0}catch(_){}try{var es=F.readdirSync(dir);for(var k=0;k<es.length;k++){var p=dir+"/"+es[k];try{F.statSync(p).isDirectory()?hcRm(p):F.unlinkSync(p)}catch(_){}}F.rmdirSync(dir);return !0}catch(_){return !1}}
+function hcDir(hero){return hcRoot()+hero+"_"+HC_CFG.tag+"/"}
+function hcPrune(hero){
+  var F=hcFs(),R=hcRoot(),idx=hcIndex(),changed=!1,names=[];
+  try{names=F.readdirSync(R)}catch(_){return idx}
+  for(var i=0;i<names.length;i++){
+    var nm=names[i],full=R+nm;
+    try{if(!F.statSync(full).isDirectory())continue}catch(_){continue}
+    var suffix="_"+HC_CFG.tag;
+    if(nm===hero+suffix)continue;
+    // 只清旧 cacheTag 目录；同 tag 目录一律交给下方 LRU 处理，避免并行加载时误删
+    if(nm.slice(-suffix.length)!==suffix){
+      hcRm(full);delete idx[nm];changed=!0;
+    }
+  }
+  var live=Object.keys(idx).filter(function(k){return k!==hero+"_"+HC_CFG.tag});
+  var total=0;
+  for(var j=0;j<live.length;j++)total+=Number(idx[live[j]].bytes||0);
+  live.sort(function(a,b){return Number(idx[a].used||0)-Number(idx[b].used||0)});
+  while((live.length>=HC_CFG.maxHeroes||total>HC_CFG.maxBytes)&&live.length>0){
+    var old=live.shift(),sz=Number(idx[old].bytes||0);
+    if(hcRm(R+old)){delete idx[old];total-=sz;changed=!0}
+  }
+  if(changed)hcSaveIndex(idx);
+  return idx;
+}
+function hcFetch(hero,name,dir){
+  var F=hcFs(),dest=dir+name;
+  try{F.accessSync(dest);return Promise.resolve({path:dest,cached:!0,source:"cache"})}
+  catch(_){}
+  var def=HC_MAN.heroes&&HC_MAN.heroes[hero],urlBase=def&&def.urlBase,skeUrl=def&&def.skeUrl;
+  var overSke=name==="ske.json"&&skeUrl;
+  var id=HC_CFG.fileIdRoot+hero+"/"+name,url=overSke?skeUrl:((urlBase||HC_CFG.publicRoot+hero+"/")+name);
+  var steps=(urlBase||overSke)?[1]:[0,1];
+  function step(k){
+    if(k>=steps.length)return Promise.reject(new Error("cloud fetch failed: "+hero+"/"+name));
+    var i=steps[k];
+    return new Promise(function(R,J){
+      if(i===0){if(wx.cloud&&wx.cloud.downloadFile)wx.cloud.downloadFile({fileID:id,success:function(r){R(r.tempFilePath)},fail:J});else J(new Error("no wx.cloud"))}
+      else wx.downloadFile({url:url,success:function(r){R(r.tempFilePath)},fail:J})
+    }).then(function(tmp){return new Promise(function(R){F.saveFile({tempFilePath:tmp,filePath:dest,success:function(){R(dest)},fail:function(){R(tmp)}})})})
+      .then(function(p){return{path:p,cached:!1,saved:p===dest,source:i===0?"cloud":"http"}})
+      .catch(function(err){console.warn("[DB-CLOUD-RETRY]",hero,name,i,err&&err.errMsg);return step(k+1)})
+  }
+  return step(0)
+}
+function hcLoad(hero){
+  var heroId=hero||"wanjie_hero",F=hcFs(),dir=hcDir(heroId);
+  hcMkdir(hcRoot());
+  hcMkdir(dir);
+  var idx=hcPrune(heroId);
+  if(wx.cloud&&wx.cloud.init)wx.cloud.init({env:wx.cloud.DYNAMIC_CURRENT_ENV,traceUser:!0});
+  return Promise.all([hcFetch(heroId,"ske.json",dir),hcFetch(heroId,"tex.json",dir),hcFetch(heroId,"tex.png",dir)])
+    .then(function(res){
+      var bytes=0;
+      for(var q=0;q<res.length;q++){try{bytes+=F.statSync(res[q].path).size}catch(_){}}
+      var hit=res.every(function(x){return x.cached});
+      var meta={hit:hit,source:res.map(function(x){return x.source}).join(","),bytes:bytes,paths:[res[0].path,res[1].path,res[2].path]};
+      if(res.every(function(x){return x.cached||x.saved}))idx[heroId+"_"+HC_CFG.tag]={hero:heroId,tag:HC_CFG.tag,used:Date.now(),bytes:bytes};
+      else delete idx[heroId+"_"+HC_CFG.tag];
+      hcSaveIndex(idx);
+      return meta;
+    })
+    .then(function(meta){
+      var SK=F.readFileSync(meta.paths[0],"utf8"),AK=F.readFileSync(meta.paths[1],"utf8");
+      return new Promise(function(R,J){
+        var im=wx.createImage();
+        im.onload=function(){
+          // 沿用已验收的 resources.load 实例化路径，避免微信端紧凑反序列化 field 为空
+          var d="dragonbones/wanjie_hero";
+          n.load(d+"/wanjie_hero_ske",t.DragonBonesAsset,function(err0,ske0){
+            if(err0||!ske0)return J(err0||new Error("ske load failed"));
+            n.load(d+"/wanjie_hero_tex",t.DragonBonesAtlasAsset,function(err1,atlas0){
+              if(err1||!atlas0)return J(err1||new Error("atlas load failed"));
+              try{
+                var ske=hcClone(ske0),atlas=hcClone(atlas0);
+                // 与 Q 版背景一致：新建 Texture2D/ImageAsset，避免复用 Cocos 反序列化模板纹理导致 GPU 侧无图
+                var ia=new (GameGlobal.__wjCC&&GameGlobal.__wjCC.ImageAsset||t.ImageAsset)();
+                ia._nativeData=im;ia._width=im.width;ia._height=im.height;
+                var tex=new (GameGlobal.__wjCC&&GameGlobal.__wjCC.Texture2D||o.Texture2D)();
+                tex.mipmaps=[ia];
+                atlas._texture=tex;
+                ske.dragonBonesJson=SK;
+                ske._uuid="db_ske_"+heroId+"_"+HC_CFG.tag;
+                atlas._atlasJson=AK;
+                atlas._atlasJsonData=JSON.parse(AK);
+                atlas._uuid="db_atlas_"+heroId+"_"+HC_CFG.tag;
+                var subs=(atlas._atlasJsonData.SubTexture||[]).length;
+                console.log("[DB-CLOUD]",heroId,SK.length,subs,im.width,im.height,meta.hit?"cache":"download",meta.source);
+                R({ske:ske,atlas:atlas,armatureName:heroId,heroId:heroId,cacheHit:meta.hit});
+              }catch(err){J(err)}
+            })
+          })
+        };
+        im.onerror=J;
+        im.src=meta.paths[2];
+      })
+    })
+}
+function hcLoadHeroAssets(heroId,otherHeroId){
+  var known=(HC_MAN.heroes||{}),def=known.defaultHero||"wanjie_hero";
+  if(heroId&&typeof heroId==="object"){
+    otherHeroId=heroId.player||heroId.playerHero;
+    heroId=heroId.enemy||heroId.enemyHero;
+  }
+  heroId=heroId||def;
+  if(otherHeroId)return Promise.all([hcLoad(heroId),hcLoad(otherHeroId)]).then(function(p){return{enemy:p[0],player:p[1]}});
+  return hcLoad(heroId)
+}
+e({attachHero:hcAttachHero,loadHeroAssets:hcLoadHeroAssets}),`;
+}
+
+/**
+ * BattleWorld.loadDragonBones 的替换体：
+ * 加载敌我两个可配置 hero_id（默认均取 manifest.defaultHero），并暴露 GameGlobal.wanjieHeroLoader
+ * 便于真机/自动化测试切换两个不同 hero_id 且独立显示。
+ */
+function buildBattleLoadBody(defaultHero) {
+  return 'o.loadDragonBones=function(){var t=e((function*(){try{' +
+    'var H=GameGlobal.wanjieHeroLoader;var ids=H.heroPair();' +
+    'var pair=yield w(ids.enemy,ids.player);' +
+    'var ed=C(this.enemyRole,pair.enemy),pd=C(this.playerRole,pair.player);' +
+    'this.heroAssets=pair.player,' +
+    'this.dbEnemySocket=ed.socketNode,this.dbPlayerSocket=pd.socketNode,' +
+    'this.dbEnemyDisplay=ed.display,this.dbPlayerDisplay=pd.display,' +
+    'H.bind(this,pair),' +
+    'this.subTitle&&(this.subTitle.string="DEMO 0.1.0 · DragonBones 骨骼人物 · 回合战斗 · 挂点换装")' +
+    '}catch(t){console.warn("[DragonBones] 骨骼人物加载失败，沿用占位绘制:",t)}}));' +
+    'return function(){return t.apply(this,arguments)}}(),';
+}
+
+/** 注入 GameGlobal.wanjieHeroLoader 到 System.register 全局 hooks */
+function buildGlobalLoaderBridge(defaultHero) {
+  return 'GameGlobal.wanjieHeroLoader={' +
+    'defaultHero:' + JSON.stringify(defaultHero) + ',' +
+    'heroPair:function(){try{var s=wx.getStorageSync("wanjie_hero_pair");if(s&&s.enemy&&s.player)return s}catch(_){}var M=GameGlobal.__heroManifest;return (M&&M.pair)||{enemy:this.defaultHero,player:this.defaultHero}},' +
+    'savePair:function(enemy,player){try{wx.setStorageSync("wanjie_hero_pair",{enemy:enemy,player:player})}catch(_){}},' +
+    'load:function(id){return loadHeroAssets(id)},' +
+    'play:function(d,anim,times){return (GameGlobal.__hcPlayReady||function(x,a,t){x&&x.playAnimation(a,void 0===t?0:t)})(d,anim,times)},' +
+    'cacheInfo:function(){try{var F=wx.getFileSystemManager(),R=wx.env.USER_DATA_PATH+"/hero_assets/";return{dirs:F.readdirSync(R),index:JSON.parse(F.readFileSync(R+"index.json","utf8")||"{}")}}catch(_){return{dirs:[],index:{}}}},' +
+    'bind:function(world,pair){var H=this;H.world=world;H.pair=pair;' +
+    'H.enemyDisplay=world.dbEnemyDisplay||null,H.playerDisplay=world.dbPlayerDisplay||null;' +
+    'H.switchPair=function(enemy,player){' +
+    'enemy=enemy||H.defaultHero;player=player||H.defaultHero;' +
+    'return loadHeroAssets(enemy,player).then(function(p){' +
+    'var e=C(world.enemyRole,p.enemy),pl=C(world.playerRole,p.player);' +
+    'world.dbEnemySocket=e.socketNode,world.dbPlayerSocket=pl.socketNode,' +
+    'world.dbEnemyDisplay=e.display,world.dbPlayerDisplay=pl.display,world.heroAssets=p.player;' +
+    'H.enemyDisplay=e.display,H.playerDisplay=pl.display;' +
+    'H.pair=p;H.savePair(enemy,player);' +
+    'console.log("[DB-SWITCH]",enemy,player);' +
+    'return p})}}' +
+    '};';
+}
+
+/**
+ * 对 assets/main/index.js 应用清单驱动加载器替换（幂等）。
+ * 返回替换后的源码；若找不到预期锚点则抛错，避免静默产出损坏包。
+ */
+function patchMainJs(source, options = {}) {
+  const defaultHero = options.defaultHero || 'wanjie_hero';
+  let out = source;
+
+  // 幂等：先去掉上一轮注入的全局 bridge（若存在）
+  const bridgeStart = out.indexOf('GameGlobal.wanjieHeroLoader={');
+  if (bridgeStart >= 0) {
+    const bridgeEnd = out.indexOf('};', bridgeStart);
+    if (bridgeEnd > bridgeStart) out = out.slice(0, bridgeStart) + out.slice(bridgeEnd + 2);
+  }
+
+  // 替换 DragonBonesHero 模块的 execute 体（保持末尾 o._RF.push 及后续不变）
+  const dbReg = out.indexOf('System.register("chunks:///_virtual/DragonBonesHero.ts"');
+  if (dbReg < 0) throw new Error('未找到 DragonBonesHero 模块注册锚点');
+  const dbExec = out.indexOf('execute:function(){', dbReg);
+  const rfIdx = out.indexOf('o._RF.push({},"0ee3bryz', dbExec);
+  if (dbExec < 0 || rfIdx < 0) throw new Error('未找到 DragonBonesHero execute / _RF.push 锚点');
+  const execHead = dbExec + 'execute:function(){'.length;
+  out = out.slice(0, execHead) + buildHeroLoaderSource() + out.slice(rfIdx);
+
+  // BattleWorld.loadDragonBones 锚点（存在才补双角色与切换 API）
+  const bStart = out.indexOf('o.loadDragonBones=function(){');
+  if (bStart >= 0) {
+    const bEnd = out.indexOf('o.applySave=function(', bStart);
+    if (bEnd < 0) throw new Error('未找到 BattleWorld.loadDragonBones 结束锚点');
+    out = out.slice(0, bStart) + buildBattleLoadBody(defaultHero) + out.slice(bEnd);
+    // 注入全局桥：放在 BattleWorld 模块 execute 开始处
+    const bwReg = out.indexOf('System.register("chunks:///_virtual/BattleWorld.ts"');
+    if (bwReg >= 0) {
+      const execIdx = out.indexOf('execute:function(){', bwReg);
+      if (execIdx >= 0) {
+        const ins = execIdx + 'execute:function(){'.length;
+        out = out.slice(0, ins) + buildGlobalLoaderBridge(defaultHero) + out.slice(ins);
+      }
+    }
+  }
+  return out;
+}
+
+module.exports = {
+  loadInputs,
+  buildHeroLoaderSource,
+  buildBattleLoadBody,
+  buildGlobalLoaderBridge,
+  patchMainJs,
+};

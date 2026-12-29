@@ -10,8 +10,10 @@ $RECYCLE.BIN/
 .TemporaryItems
 .Trashes
 
-# Node.js
+# Node.js / Python
 node_modules/
+__pycache__/
+*.pyc
 
 # 本机运行时快照与临时/可再生中间产物
 .runtime-bridge/

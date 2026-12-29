@@ -1,0 +1,178 @@
+// Cocos BattleWorld 水墨上下对峙 UI 皮肤回归测试
+// 直接执行 assets/main/index.js 的真实注入代码，验证类工厂返回 BattleWorld 构造器、
+// buildUI / refreshUI 全链路无异常、按钮命中坐标与布局真源一致。
+// 用法：node tests/battle_ui_test.js
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const ROOT = path.resolve(__dirname, '..');
+const L = require(path.join(ROOT, 'js/config/layout.js'));
+
+let pass = 0;
+function ok(label) { pass++; console.log('[OK] ' + label); }
+function assert(cond, msg) { if (!cond) throw new Error(msg); }
+
+class Color { constructor(r, g, b, a = 255) { this.r = r; this.g = g; this.b = b; this.a = a; } }
+class Node {
+  constructor(name) { this.name = name; this.children = []; this.components = []; this.active = true; this.position = { x: 0, y: 0 }; }
+  addChild(c) { this.children.push(c); return c; }
+  addComponent(c) { const o = new c(); this.components.push(o); return o; }
+  getComponent(c) { return this.components.find(x => x instanceof c); }
+  setPosition(x, y) { this.position = { x, y }; }
+  setScale() {} setSiblingIndex() {} on() {} off() {}
+}
+Node.EventType = { TOUCH_END: 1 };
+class UITransform { setContentSize(w, h) { this.w = w; this.h = h; } setAnchorPoint() {} }
+class Graphics {
+  constructor() { this.calls = []; }
+  clear() { this.calls.push('clear'); }
+  fillRect(...a) { this.calls.push(['fillRect', ...a]); }
+  rect(...a) { this.calls.push(['rect', ...a]); }
+  circle(...a) { this.calls.push(['circle', ...a]); }
+  moveTo(...a) { this.calls.push(['moveTo', ...a]); }
+  lineTo(...a) { this.calls.push(['lineTo', ...a]); }
+  close() { this.calls.push('close'); }
+  fill() { this.calls.push('fill'); }
+  stroke() { this.calls.push('stroke'); }
+}
+class Label { constructor() { this.string = ''; this.fontSize = 12; this.lineHeight = 14; } }
+Label.Overflow = { NONE: 0 };
+Label.HorizontalAlign = { LEFT: 0, RIGHT: 1, CENTER: 2 };
+class Vec2 { constructor(x, y) { this.x = x; this.y = y; } }
+class Vec3 {}
+class Widget {}
+class ImageAsset { constructor() { this._nativeData = null; this._width = 0; this._height = 0; } }
+class Texture2D { constructor() { this.mipmaps = []; } }
+class SpriteFrame { constructor() { this.texture = null; } }
+class Sprite { constructor() { this.spriteFrame = null; } }
+
+const cc = {
+  Color, Node, UITransform, Graphics, Label, Vec2, Vec3, Widget,
+  ImageAsset, Texture2D, SpriteFrame, Sprite,
+  input: { on() {}, off() {} }, Input: { EventType: { KEY_DOWN: 1 } }, KeyCode: { DIGIT_1: 1 },
+  _RF: { push() {}, pop() {} }, cclegacy: { _RF: { push() {}, pop() {} } },
+  resources: { load(_, c, cb) { cb(null, new (c.name || '')()); } },
+};
+const deps = {
+  cc,
+  './rollupPluginModLoBabelHelpers.js': { asyncToGenerator: fn => fn },
+  './AlignContract.ts': {
+    NODE: { RoleRoot: 'RoleRoot', HandSocket: 'HandSocket' }, DESIGN_W: L.W, DESIGN_H: L.H,
+    toCocos: (x, y) => ({ x: x - L.W / 2, y: L.H / 2 - y }),
+    applyDesignResolution() {}, loadAlignConfigs: () => ({}),
+  },
+  './RoleView.ts': { RoleView: class {} },
+  './BattleEngine.ts': {
+    STATE: { PLAYER_TURN: 1, ENEMY_TURN: 2, VICTORY: 3, DEFEAT: 4 },
+    Battle: class {},
+  },
+  './SaveBridge.ts': { SaveBridge: class { constructor() { this.statusText = ''; } init() { return Promise.resolve(); } load() { return {}; } save() {} } },
+  './DragonBonesHero.ts': { loadHeroAssets: () => Promise.resolve({}), attachHero: () => ({}) },
+};
+
+let BattleCtor = null;
+const sandbox = {
+  console, Promise, Date, Math, JSON, Object, Array, Error, Number, String, Boolean, setTimeout, RegExp,
+  wx: {
+    getStorageSync: () => '', setStorageSync() {},
+    getFileSystemManager: () => ({ readdirSync: () => [], readFileSync: () => '{}' }),
+    createImage() {
+      const im = { width: 540, height: 960 };
+      Object.defineProperty(im, 'src', { set(v) { assert(v === 'assets/battle_bg.jpg', '背景路径异常: ' + v); setTimeout(() => im.onload && im.onload(), 0); } });
+      return im;
+    },
+  },
+  __modules: {}, GameGlobal: null,
+};
+sandbox.System = {
+  register(name, depNames, factory) {
+    const req = (key, def) => {
+      if (key === 'BattleWorld' && typeof def === 'function') BattleCtor = def;
+      return key && typeof key === 'object' ? key : (Object.prototype.hasOwnProperty.call(deps, key) ? deps[key] : def);
+    };
+    const mod = factory(req);
+    const ccNS = Object.assign({}, cc, { cclegacy: cc });
+    (depNames || []).forEach((dep, i) => {
+      if (typeof mod.setters[i] === 'function') mod.setters[i](dep === 'cc' ? ccNS : (deps[dep] || {}));
+    });
+    sandbox.__modules[name] = mod;
+    if (name.indexOf('BattleWorld') >= 0) mod.execute(() => {});
+  },
+};
+sandbox.GameGlobal = sandbox;
+vm.createContext(sandbox);
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets', 'main', 'index.js'), 'utf8'), sandbox, { filename: 'assets/main/index.js' });
+
+assert(typeof BattleCtor === 'function' && /^function t\(t\)\{/.test(BattleCtor.toString()), 'BattleWorld 类工厂返回值不是构造器（逗号表达式被截断？）');
+ok('BattleWorld 类构造器注册成功');
+
+const battle = {
+  stage: { name: '第一难 · 山门遇妖' }, round: 1, state: 1,
+  enemy: { name: '山门小妖', title: '第一难 · 拦路妖', hp: 64, maxHp: 80, mp: 20, maxMp: 20 },
+  player: { name: '牛马行者', title: '取经路 · 炼气三层', hp: 120, maxHp: 120, mp: 40, maxMp: 40 },
+  logs: ['[R1] 进入 第一难 · 山门遇妖，对手：山门小妖', '[R1] 牛马行者 施展「普攻」，造成 16 点伤害'],
+  getPlayerSkills: () => [{ id: 'attack', ok: true }, { id: 'sword_slash', ok: true }, { id: 'spirit_bolt', ok: false, reason: '需装备法杖' }],
+};
+const inst = new BattleCtor(new Node('uiRoot'));
+inst.cfg = { layout: Object.assign({}, L.LAYOUT, { buttons: L.BUTTONS }), battle };
+inst.battle = battle;
+inst.uiRoot = new Node('Root');
+inst.playerRole = { item: { name: '桃木剑', weaponType: 'sword' } };
+inst.enemyRole = {};
+inst.logLabels = [];
+inst.buttons = {};
+inst.bars = {};
+inst.destroyListeners = [];
+
+inst.buildUI();
+const names = inst.uiRoot.children.map(c => c.name);
+for (const required of ['Background', 'RoundBanner', 'Roles', 'BattleReport', 'SpiritOrb', 'Buttons', 'AnchorOverlay']) {
+  assert(names.includes(required), '缺少 UI 节点: ' + required);
+}
+ok('水墨上下对峙 UI 节点齐全（背景/回合/角色/战报/灵气池/按钮/挂点）');
+assert(inst.bg.calls.length > 200, '水墨背景绘制调用过少');
+ok('水墨底图兜底绘制完成（' + inst.bg.calls.length + ' 次 Graphics 调用）');
+assert(names.includes('QStyleBackground') && inst.qBgSprite, '缺少 Q 版仙侠背景贴图节点');
+ok('Q 版仙侠背景节点与 Sprite 组件已就位');
+
+inst.refreshUI();
+assert(inst.roundLabel.string === '第 1 回合', '回合标题未更新');
+assert(inst.statusLabel.string.indexOf('我方回合') >= 0, '状态文字未更新');
+assert(inst.logLabels.some(l => l.string.indexOf('牛马行者') >= 0), '战报日志未更新');
+assert(inst.orbValue.label.string === '40' && inst.orbMax.label.string === '/40', '灵气池数值未更新');
+ok('回合标题 / 状态 / 战报 / 灵气池动态刷新正常');
+
+assert(Object.keys(inst.buttons).length === 7, '按钮数量不是 7');
+for (const key of Object.keys(L.BUTTONS)) {
+  const b = inst.cfg.layout.buttons[key];
+  assert(b && b.x === L.BUTTONS[key].x && b.y === L.BUTTONS[key].y && b.w === L.BUTTONS[key].w, '按钮坐标与 layout 真源不一致: ' + key);
+}
+assert(inst.buttons.skill_spirit_bolt.title.string === '灵光咒', '禁用技能标题异常');
+ok('7 个按钮命中坐标与 js/config/layout.js 真源一致，禁用态正常');
+
+// 动画契约：仅斩妖剑诀播放右臂 45 帧拔剑→前挥→收剑，其余保持原始 idle 站姿
+const animLog = { player: [], enemy: [] };
+const animNames = ['idle', 'pose', 'sword_draw_45f'];
+inst.dbPlayerDisplay = { getAnimationNames() { return animNames; }, playAnimation(n, t) { animLog.player.push([n, t]); } };
+inst.dbEnemyDisplay = { getAnimationNames() { return animNames; }, playAnimation(n, t) { animLog.enemy.push([n, t]); } };
+inst.cfg.animations = { clips: { attack_sword: { duration: 0.5833, hitTime: 0.2917 }, cast_staff: { duration: 0.6, hitTime: 0.3 }, attack: { duration: 0.5, hitTime: 0.25 } } };
+inst.playerRole.playAction = function (n, opt) { this.last = n; opt && opt.onHit && opt.onHit(); return true; };
+inst.enemyRole.playAction = function (n, opt) { this.last = n; opt && opt.onHit && opt.onHit(); return true; };
+inst.spawnFloater = () => {};
+inst.pendingDamage = { value: 16, isCrit: false };
+inst.playAttack(inst.playerRole, inst.enemyRole, 'enemy', 'attack_sword', () => {});
+inst.playAttack(inst.playerRole, inst.enemyRole, 'enemy', 'cast_staff', () => {});
+inst.playAttack(inst.enemyRole, inst.playerRole, 'player', 'attack', () => {});
+assert(animLog.player[0][0] === 'sword_draw_45f' && animLog.player[0][1] === 1, '斩妖剑诀未触发拔剑动画');
+assert(animLog.player.slice(1).every(x => x[0] === 'idle' && x[1] === 0), '非剑诀动作未保持原始 idle 站姿');
+assert(animLog.enemy.every(x => x[0] === 'idle' && x[1] === 0), '敌方受击/普攻未保持原始 idle 站姿');
+ok('斩妖剑诀触发右臂拔剑动画，其余动作保持原始 idle 站姿');
+
+setTimeout(() => {
+  assert(inst.qBgSprite.spriteFrame && inst.qBgSprite.spriteFrame.texture, 'Q 版背景贴图未成功设置 SpriteFrame');
+  assert((inst.bgNode || inst.bg.node || inst.bg).active === false, 'Q 版背景加载成功后未隐藏程序化底图');
+  ok('Q 版仙侠战斗背景贴图加载成功并覆盖水墨兜底');
+  console.log('\nBATTLE_UI_TEST_PASS ' + pass + '/' + pass);
+}, 20);

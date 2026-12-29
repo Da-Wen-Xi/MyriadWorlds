@@ -1,0 +1,3238 @@
+{
+  "workId": "D0gnU_Sa",
+  "armature": "hero_050602_cle50602",
+  "editMode": "pose",
+  "boneCount": 210,
+  "slotCount": 74,
+  "rightArmChain": [
+    {
+      "name": "root",
+      "parent": null,
+      "type": "bone",
+      "length": 0,
+      "local": [
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "global": [
+        0,
+        0,
+        0,
+        1,
+        1
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "bone",
+      "parent": "root",
+      "type": "bone",
+      "length": 1398,
+      "local": [
+        -44.5,
+        708.1,
+        -0.2,
+        0.2,
+        0.2
+      ],
+      "global": [
+        -44.5,
+        708.1,
+        -0.2,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "shenti",
+      "parent": "yaodai9",
+      "type": "bone",
+      "length": 440.8,
+      "local": [
+        -19.6,
+        -188.1,
+        -99.3,
+        1,
+        1
+      ],
+      "global": [
+        22.5,
+        -28.7,
+        -99.6,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "shenti2",
+      "parent": "shenti",
+      "type": "bone",
+      "length": 524.2,
+      "local": [
+        440.8,
+        0,
+        -17,
+        1,
+        1
+      ],
+      "global": [
+        7.8,
+        -116,
+        -116.6,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "tou",
+      "parent": "shenti2",
+      "type": "bone",
+      "length": 544.1,
+      "local": [
+        528.6,
+        24,
+        55,
+        1,
+        1
+      ],
+      "global": [
+        -35.3,
+        -213,
+        -61.6,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "zuogebo",
+      "parent": "shenti2",
+      "type": "bone",
+      "length": 335.2,
+      "local": [
+        -167.6,
+        238.3,
+        153.5,
+        1,
+        1
+      ],
+      "global": [
+        65.6,
+        -107.3,
+        37,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "yougebo",
+      "parent": "shenti2",
+      "type": "bone",
+      "length": 651.1,
+      "local": [
+        540,
+        -281.3,
+        -84,
+        1,
+        1
+      ],
+      "global": [
+        -91.2,
+        -187.7,
+        159.4,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "pifeng3",
+      "parent": "shenti2",
+      "type": "bone",
+      "length": 407.4,
+      "local": [
+        271.8,
+        -448.7,
+        -121.3,
+        1,
+        1
+      ],
+      "global": [
+        -97.1,
+        -124.5,
+        122.2,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "pifeng8",
+      "parent": "shenti2",
+      "type": "bone",
+      "length": 421,
+      "local": [
+        -90.3,
+        -363.6,
+        -108.4,
+        1,
+        1
+      ],
+      "global": [
+        -49.4,
+        -67.1,
+        135,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "youdaizi",
+      "parent": "shenti2",
+      "type": "bone",
+      "length": 0,
+      "local": [
+        329.3,
+        -425.5,
+        0,
+        1,
+        1
+      ],
+      "global": [
+        -98.1,
+        -136.9,
+        -116.6,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "zuodaizi",
+      "parent": "shenti2",
+      "type": "bone",
+      "length": 0,
+      "local": [
+        -138.2,
+        237.6,
+        0,
+        1,
+        1
+      ],
+      "global": [
+        62.9,
+        -112.5,
+        -116.6,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "zuoshou5",
+      "parent": "zuogebo",
+      "type": "bone",
+      "length": 268.5,
+      "local": [
+        333.1,
+        -11.7,
+        -60.2,
+        1,
+        1
+      ],
+      "global": [
+        120.5,
+        -69,
+        -23.3,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "youbi",
+      "parent": "yougebo",
+      "type": "bone",
+      "length": 595.1,
+      "local": [
+        657.2,
+        2.1,
+        -8.1,
+        1,
+        1
+      ],
+      "global": [
+        -214.8,
+        -141.7,
+        151.3,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "zuoshou7",
+      "parent": "zuoshou5",
+      "type": "bone",
+      "length": 177.4,
+      "local": [
+        271.7,
+        -4.3,
+        -39.9,
+        1,
+        1
+      ],
+      "global": [
+        170.2,
+        -91.3,
+        -63.2,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "youshou2",
+      "parent": "youbi",
+      "type": "bone",
+      "length": 324.7,
+      "local": [
+        599.6,
+        2.5,
+        -44.8,
+        1,
+        1
+      ],
+      "global": [
+        -320.6,
+        -84.4,
+        106.6,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    },
+    {
+      "name": "wuqi",
+      "parent": "youshou2",
+      "type": "bone",
+      "length": 1341,
+      "local": [
+        208.2,
+        -112.7,
+        -90.1,
+        1,
+        1
+      ],
+      "global": [
+        -310.9,
+        -37.9,
+        16.4,
+        0.2,
+        0.2
+      ],
+      "inheritRotation": true,
+      "inheritScale": true
+    }
+  ],
+  "slots": [
+    {
+      "slot": "jiao2",
+      "parentBone": "tou",
+      "zOrder": 0,
+      "display": "jiao2",
+      "displayDetail": {
+        "name": "jiao2",
+        "type": "image",
+        "transform": [
+          755.6,
+          98.1,
+          61.6,
+          4.78,
+          3.56
+        ],
+        "global": [
+          54.1,
+          -337.1,
+          0,
+          0.96,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 120,
+        "height": 213,
+        "asset": null
+      }
+    },
+    {
+      "slot": "pifeng3",
+      "parentBone": "pifeng8",
+      "zOrder": 1,
+      "display": "pifeng3",
+      "displayDetail": {
+        "name": "pifeng3",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -49.4,
+          -67.1,
+          135,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 862,
+        "height": 390,
+        "asset": null,
+        "mesh": {
+          "vertices": 75,
+          "triangles": 113,
+          "weightedBones": [
+            "shenti2",
+            "pifeng3",
+            "pifeng8",
+            "pifeng4",
+            "pifeng9",
+            "pifeng10",
+            "pifeng6",
+            "pifeng11",
+            "pifeng7",
+            "pifeng12",
+            "pifeng13"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "pifeng2",
+      "parentBone": "pifeng17",
+      "zOrder": 2,
+      "display": "pifeng2",
+      "displayDetail": {
+        "name": "pifeng2",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          64,
+          -21.4,
+          80.7,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 193,
+        "height": 416,
+        "asset": null,
+        "mesh": {
+          "vertices": 25,
+          "triangles": 32,
+          "weightedBones": [
+            "shenti",
+            "pifeng17",
+            "pifeng18",
+            "pifeng19"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "pifeng1",
+      "parentBone": "pifeng15",
+      "zOrder": 3,
+      "display": "pifeng1",
+      "displayDetail": {
+        "name": "pifeng1",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -82.3,
+          91.4,
+          165,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 460,
+        "height": 197,
+        "asset": null,
+        "mesh": {
+          "vertices": 39,
+          "triangles": 49,
+          "weightedBones": [
+            "yaodai9",
+            "pifeng1",
+            "pifeng15",
+            "pifeng2",
+            "pifeng16",
+            "pifeng14"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "wuqi1",
+      "parentBone": "wuqi",
+      "zOrder": 4,
+      "display": "wuqi1",
+      "displayDetail": {
+        "name": "wuqi1",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -310.9,
+          -37.9,
+          16.4,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 765,
+        "height": 198,
+        "asset": null,
+        "mesh": {
+          "vertices": 4,
+          "triangles": 2,
+          "weightedBones": []
+        }
+      }
+    },
+    {
+      "slot": "erhuan2",
+      "parentBone": "erhuan2",
+      "zOrder": 5,
+      "display": "erhuan2",
+      "displayDetail": {
+        "name": "erhuan2",
+        "type": "image",
+        "transform": [
+          50.4,
+          0,
+          -75.8,
+          3.73,
+          3.61
+        ],
+        "global": [
+          4.1,
+          -220.8,
+          0,
+          0.75,
+          0.73
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 11,
+        "height": 31,
+        "asset": null
+      }
+    },
+    {
+      "slot": "zuogebo",
+      "parentBone": "zuogebo",
+      "zOrder": 6,
+      "display": "zuogebo",
+      "displayDetail": {
+        "name": "zuogebo",
+        "type": "image",
+        "transform": [
+          87,
+          17.9,
+          -37,
+          3.57,
+          3.57
+        ],
+        "global": [
+          77.4,
+          -93.9,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 108,
+        "height": 159,
+        "asset": null
+      }
+    },
+    {
+      "slot": "zuojianjiahou",
+      "parentBone": "zuojianjia",
+      "zOrder": 7,
+      "display": "zuojianjiahou",
+      "displayDetail": {
+        "name": "zuojianjiahou",
+        "type": "image",
+        "transform": [
+          -204,
+          -76.4,
+          -11.1,
+          3.57,
+          3.57
+        ],
+        "global": [
+          27.2,
+          -185.4,
+          0.7,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 81,
+        "height": 68,
+        "asset": null
+      }
+    },
+    {
+      "slot": "zuojianjiaa",
+      "parentBone": "zuojianjia",
+      "zOrder": 8,
+      "display": "zuojianjiaa",
+      "displayDetail": {
+        "name": "zuojianjiaa",
+        "type": "image",
+        "transform": [
+          -227,
+          -149.7,
+          -12.4,
+          3.68,
+          3.61
+        ],
+        "global": [
+          25.7,
+          -200.7,
+          -0.6,
+          0.74,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 82,
+        "height": 36,
+        "asset": null
+      }
+    },
+    {
+      "slot": "l",
+      "parentBone": "yaodai9",
+      "zOrder": 9,
+      "display": "l",
+      "displayDetail": {
+        "name": "l",
+        "type": "image",
+        "transform": [
+          -514.7,
+          -159.9,
+          0.2,
+          3.59,
+          3.58
+        ],
+        "global": [
+          -76.8,
+          -22.6,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 80,
+        "height": 71,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youjiao",
+      "parentBone": "youjiao2",
+      "zOrder": 10,
+      "display": "youjiao",
+      "displayDetail": {
+        "name": "youjiao",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -37.5,
+          28.3,
+          102.8,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 365,
+        "height": 984,
+        "asset": null,
+        "mesh": {
+          "vertices": 20,
+          "triangles": 24,
+          "weightedBones": [
+            "youjiao",
+            "youjiao2",
+            "youjiao3"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "zuojiao",
+      "parentBone": "zuojiao3",
+      "zOrder": 11,
+      "display": "zuojiao",
+      "displayDetail": {
+        "name": "zuojiao",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          142.7,
+          610.1,
+          -153,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 241,
+        "height": 825,
+        "asset": null,
+        "mesh": {
+          "vertices": 23,
+          "triangles": 28,
+          "weightedBones": [
+            "zuojiao3",
+            "zuojiao",
+            "zuojiao2"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "shenti",
+      "parentBone": "shenti",
+      "zOrder": 12,
+      "display": "shenti",
+      "displayDetail": {
+        "name": "shenti",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          22.5,
+          -28.7,
+          -99.6,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 289,
+        "height": 408,
+        "asset": null,
+        "mesh": {
+          "vertices": 44,
+          "triangles": 60,
+          "weightedBones": [
+            "yaodai9",
+            "shenti",
+            "shenti2",
+            "tou"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "toufa8",
+      "parentBone": "toufa8",
+      "zOrder": 13,
+      "display": "toufa8",
+      "displayDetail": {
+        "name": "toufa8",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -44.8,
+          -261.9,
+          154.1,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 44,
+        "height": 25,
+        "asset": null,
+        "mesh": {
+          "vertices": 15,
+          "triangles": 17,
+          "weightedBones": [
+            "tou",
+            "toufa8",
+            "toufa9"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "toufa7",
+      "parentBone": "toufa7",
+      "zOrder": 14,
+      "display": "toufa7",
+      "displayDetail": {
+        "name": "toufa7",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -47.2,
+          -273.8,
+          171,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 56,
+        "height": 42,
+        "asset": null,
+        "mesh": {
+          "vertices": 26,
+          "triangles": 33,
+          "weightedBones": [
+            "tou",
+            "toufa7",
+            "toufa10"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "toufa6",
+      "parentBone": "toufa23",
+      "zOrder": 15,
+      "display": "toufa6",
+      "displayDetail": {
+        "name": "toufa6",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          27.4,
+          -300.4,
+          -99.3,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 112,
+        "height": 115,
+        "asset": null,
+        "mesh": {
+          "vertices": 37,
+          "triangles": 50,
+          "weightedBones": [
+            "tou",
+            "toufa16",
+            "toufa23",
+            "toufa17",
+            "toufa24",
+            "toufa18"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "toufa5",
+      "parentBone": "toufa21",
+      "zOrder": 16,
+      "display": "toufa5",
+      "displayDetail": {
+        "name": "toufa5",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          16.5,
+          -261.2,
+          85.1,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 39,
+        "height": 57,
+        "asset": null,
+        "mesh": {
+          "vertices": 22,
+          "triangles": 26,
+          "weightedBones": [
+            "tou",
+            "toufa21",
+            "toufa22"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "tou",
+      "parentBone": "tou",
+      "zOrder": 17,
+      "display": "tou",
+      "displayDetail": {
+        "name": "tou",
+        "type": "image",
+        "transform": [
+          257.3,
+          -16.1,
+          61.6,
+          3.61,
+          3.57
+        ],
+        "global": [
+          -13.6,
+          -260,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 111,
+        "height": 124,
+        "asset": null
+      }
+    },
+    {
+      "slot": "zuoyanzhu",
+      "parentBone": "zuobiyan",
+      "zOrder": 18,
+      "display": "zuoyanzhu",
+      "displayDetail": {
+        "name": "zuoyanzhu",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          13.3,
+          -254,
+          -61.6,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 7,
+        "height": 6,
+        "asset": null,
+        "mesh": {
+          "vertices": 4,
+          "triangles": 2,
+          "weightedBones": []
+        }
+      }
+    },
+    {
+      "slot": "zuoyanpixia",
+      "parentBone": "zuobiyan",
+      "zOrder": 19,
+      "display": "zuoyanpixia",
+      "displayDetail": {
+        "name": "zuoyanpixia",
+        "type": "image",
+        "transform": [
+          -7.1,
+          1.8,
+          61.6,
+          3.46,
+          3.44
+        ],
+        "global": [
+          13,
+          -252.6,
+          0,
+          0.69,
+          0.69
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 11,
+        "height": 9,
+        "asset": null
+      }
+    },
+    {
+      "slot": "zuobiyan",
+      "parentBone": "zuobiyan",
+      "zOrder": 20,
+      "display": "zuobiyan",
+      "displayDetail": {
+        "name": "zuobiyan",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          13.3,
+          -254,
+          -61.6,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 11,
+        "height": 9,
+        "asset": null,
+        "mesh": {
+          "vertices": 41,
+          "triangles": 62,
+          "weightedBones": []
+        }
+      }
+    },
+    {
+      "slot": "youyanzhu",
+      "parentBone": "youmeimao",
+      "zOrder": 21,
+      "display": "youyanzhu",
+      "displayDetail": {
+        "name": "youyanzhu",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -8.9,
+          -268.5,
+          -61.6,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 9,
+        "height": 8,
+        "asset": null,
+        "mesh": {
+          "vertices": 4,
+          "triangles": 2,
+          "weightedBones": []
+        }
+      }
+    },
+    {
+      "slot": "youyanpixia",
+      "parentBone": "youmeimao",
+      "zOrder": 22,
+      "display": "youyanpixia",
+      "displayDetail": {
+        "name": "youyanpixia",
+        "type": "image",
+        "transform": [
+          -7.8,
+          -3.4,
+          61.6,
+          3.52,
+          3.63
+        ],
+        "global": [
+          -10.3,
+          -267.4,
+          0,
+          0.71,
+          0.73
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 29,
+        "height": 19,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youyanbai",
+      "parentBone": "youmeimao",
+      "zOrder": 23,
+      "display": "youyanbai",
+      "displayDetail": {
+        "name": "youyanbai",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -8.9,
+          -268.5,
+          -61.6,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 32,
+        "height": 21,
+        "asset": null,
+        "mesh": {
+          "vertices": 27,
+          "triangles": 35,
+          "weightedBones": []
+        }
+      }
+    },
+    {
+      "slot": "youyanpi1",
+      "parentBone": "zuobiyan",
+      "zOrder": 24,
+      "display": "youyanpi1",
+      "displayDetail": {
+        "name": "youyanpi1",
+        "type": "image",
+        "transform": [
+          21.2,
+          -2.7,
+          61.6,
+          3.7,
+          3.8
+        ],
+        "global": [
+          14.9,
+          -258,
+          0,
+          0.74,
+          0.76
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 10,
+        "height": 5,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youmeimao",
+      "parentBone": "youmeimao",
+      "zOrder": 25,
+      "display": "youmeimao",
+      "displayDetail": {
+        "name": "youmeimao",
+        "type": "image",
+        "transform": [
+          34.2,
+          -10.8,
+          61.6,
+          3.61,
+          3.57
+        ],
+        "global": [
+          -7.6,
+          -275.6,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 33,
+        "height": 28,
+        "asset": null
+      }
+    },
+    {
+      "slot": "bizi",
+      "parentBone": "tou",
+      "zOrder": 26,
+      "display": "bizi",
+      "displayDetail": {
+        "name": "bizi",
+        "type": "image",
+        "transform": [
+          253.8,
+          89.8,
+          61.6,
+          3.65,
+          3.53
+        ],
+        "global": [
+          4.8,
+          -249.3,
+          0,
+          0.73,
+          0.71
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 17,
+        "height": 30,
+        "asset": null
+      }
+    },
+    {
+      "slot": "toufa4",
+      "parentBone": "toufa11",
+      "zOrder": 27,
+      "display": "toufa4",
+      "displayDetail": {
+        "name": "toufa4",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -24.9,
+          -292.4,
+          -131.4,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 108,
+        "height": 124,
+        "asset": null,
+        "mesh": {
+          "vertices": 43,
+          "triangles": 57,
+          "weightedBones": [
+            "tou",
+            "toufa4",
+            "toufa11",
+            "toufa5",
+            "toufa12",
+            "toufa6",
+            "toufa13"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "toufa3",
+      "parentBone": "toufa14",
+      "zOrder": 28,
+      "display": "toufa3",
+      "displayDetail": {
+        "name": "toufa3",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          0.5,
+          -290.1,
+          -126.7,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 36,
+        "height": 59,
+        "asset": null,
+        "mesh": {
+          "vertices": 20,
+          "triangles": 23,
+          "weightedBones": [
+            "tou",
+            "toufa14",
+            "toufa15"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "toufa2",
+      "parentBone": "toufa2",
+      "zOrder": 29,
+      "display": "toufa2",
+      "displayDetail": {
+        "name": "toufa2",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -20.6,
+          -294.3,
+          -157.5,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 78,
+        "height": 52,
+        "asset": null,
+        "mesh": {
+          "vertices": 34,
+          "triangles": 44,
+          "weightedBones": [
+            "tou",
+            "toufa2",
+            "toufa3"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "toufa1",
+      "parentBone": "toufa1",
+      "zOrder": 30,
+      "display": "toufa1",
+      "displayDetail": {
+        "name": "toufa1",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          32.5,
+          -288.3,
+          91.3,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 69,
+        "height": 97,
+        "asset": null,
+        "mesh": {
+          "vertices": 44,
+          "triangles": 53,
+          "weightedBones": [
+            "tou",
+            "toufa1",
+            "toufa19",
+            "toufa20"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "zuo1",
+      "parentBone": "shenti2",
+      "zOrder": 31,
+      "display": "zuo1",
+      "displayDetail": {
+        "name": "zuo1",
+        "type": "image",
+        "transform": [
+          -12.7,
+          216.5,
+          116.6,
+          3.5,
+          3.61
+        ],
+        "global": [
+          47.8,
+          -133.1,
+          0,
+          0.7,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 18,
+        "height": 33,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youdaizi",
+      "parentBone": "youdaizi",
+      "zOrder": 32,
+      "display": "youdaizi",
+      "displayDetail": {
+        "name": "youdaizi",
+        "type": "image",
+        "transform": [
+          23.8,
+          -6.9,
+          116.6,
+          3.57,
+          3.59
+        ],
+        "global": [
+          -101.5,
+          -140.6,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 77,
+        "height": 75,
+        "asset": null
+      }
+    },
+    {
+      "slot": "zuobi",
+      "parentBone": "zuogebo",
+      "zOrder": 33,
+      "display": "zuobi",
+      "displayDetail": {
+        "name": "zuobi",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          65.6,
+          -107.3,
+          37,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 178,
+        "height": 238,
+        "asset": null,
+        "mesh": {
+          "vertices": 21,
+          "triangles": 24,
+          "weightedBones": [
+            "zuogebo",
+            "zuoshou5"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "zuoshou5",
+      "parentBone": "zuoshou7",
+      "zOrder": 34,
+      "display": "zuoshou5",
+      "displayDetail": {
+        "name": "zuoshou5",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          170.2,
+          -91.3,
+          -63.2,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 77,
+        "height": 98,
+        "asset": null,
+        "mesh": {
+          "vertices": 36,
+          "triangles": 50,
+          "weightedBones": [
+            "zuoshou5",
+            "zuoshou7",
+            "zuoshou1",
+            "ll",
+            "zuoshou6",
+            "zuoshou11"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "zuoshou4",
+      "parentBone": "zuoshou11",
+      "zOrder": 35,
+      "display": "zuoshou4",
+      "displayDetail": {
+        "name": "zuoshou4",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          197.6,
+          -120.2,
+          -62,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 32,
+        "height": 36,
+        "asset": null,
+        "mesh": {
+          "vertices": 22,
+          "triangles": 25,
+          "weightedBones": [
+            "zuoshou11",
+            "zuoshou12",
+            "zuoshou13"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "zuoshou3",
+      "parentBone": "zuoshou6",
+      "zOrder": 36,
+      "display": "zuoshou3",
+      "displayDetail": null
+    },
+    {
+      "slot": "zuoshou2",
+      "parentBone": "zuoshou2",
+      "zOrder": 37,
+      "display": "zuoshou2",
+      "displayDetail": {
+        "name": "zuoshou2",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          194.8,
+          -145,
+          -115.9,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 43,
+        "height": 32,
+        "asset": null,
+        "mesh": {
+          "vertices": 20,
+          "triangles": 23,
+          "weightedBones": [
+            "zuoshou10",
+            "zuoshou2",
+            "zuoshou3"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "ll",
+      "parentBone": "ll",
+      "zOrder": 38,
+      "display": "ll",
+      "displayDetail": {
+        "name": "ll",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          202.3,
+          -100.3,
+          -66.7,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 31,
+        "height": 24,
+        "asset": null,
+        "mesh": {
+          "vertices": 13,
+          "triangles": 14,
+          "weightedBones": [
+            "ll",
+            "ll2",
+            "ll3"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "zuoshou1",
+      "parentBone": "zuoshou1",
+      "zOrder": 39,
+      "display": "zuoshou1",
+      "displayDetail": {
+        "name": "zuoshou1",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          172.9,
+          -122.2,
+          -126.1,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 29,
+        "height": 36,
+        "asset": null,
+        "mesh": {
+          "vertices": 20,
+          "triangles": 24,
+          "weightedBones": [
+            "zuoshou1",
+            "zuoshou4"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "zuojianjia1",
+      "parentBone": "zuojianjia1",
+      "zOrder": 40,
+      "display": "zuojianjia1",
+      "displayDetail": {
+        "name": "zuojianjia1",
+        "type": "image",
+        "transform": [
+          125.8,
+          22.7,
+          -15.8,
+          3.56,
+          3.58
+        ],
+        "global": [
+          94.5,
+          -129.3,
+          0,
+          0.71,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 118,
+        "height": 92,
+        "asset": null
+      }
+    },
+    {
+      "slot": "zuodaizi",
+      "parentBone": "zuodaizi",
+      "zOrder": 41,
+      "display": "zuodaizi",
+      "displayDetail": {
+        "name": "zuodaizi",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          62.9,
+          -112.5,
+          -116.6,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 31,
+        "height": 67,
+        "asset": null,
+        "mesh": {
+          "vertices": 4,
+          "triangles": 2,
+          "weightedBones": []
+        }
+      }
+    },
+    {
+      "slot": "zuojianjiab",
+      "parentBone": "zuojianjia",
+      "zOrder": 42,
+      "display": "zuojianjiab",
+      "displayDetail": {
+        "name": "zuojianjiab",
+        "type": "image",
+        "transform": [
+          38.3,
+          0,
+          -11.8,
+          3.55,
+          3.56
+        ],
+        "global": [
+          71.7,
+          -160.4,
+          0,
+          0.71,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 92,
+        "height": 101,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youxiabai3",
+      "parentBone": "youxiabai6",
+      "zOrder": 43,
+      "display": "youxiabai3",
+      "displayDetail": {
+        "name": "youxiabai3",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -90.6,
+          135.1,
+          110.8,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 648,
+        "height": 577,
+        "asset": null,
+        "mesh": {
+          "vertices": 37,
+          "triangles": 46,
+          "weightedBones": [
+            "yaodai9",
+            "youxiabai6",
+            "youxiabai10",
+            "youxiabai11",
+            "youxiabai12",
+            "youxiabai13"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "houxiabai",
+      "parentBone": "youxiabai",
+      "zOrder": 44,
+      "display": "houxiabai",
+      "displayDetail": {
+        "name": "houxiabai",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -60.6,
+          89.8,
+          104.9,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 208,
+        "height": 507,
+        "asset": null,
+        "mesh": {
+          "vertices": 17,
+          "triangles": 20,
+          "weightedBones": [
+            "qianxiabai7",
+            "youxiabai2",
+            "qianxiabai8",
+            "youxiabai3",
+            "qianxiabai9",
+            "youxiabai4",
+            "qianxiabai10",
+            "youxiabai5"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "zuoxiabai2",
+      "parentBone": "zuoxiabai2",
+      "zOrder": 45,
+      "display": "zuoxiabai2",
+      "displayDetail": {
+        "name": "zuoxiabai2",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          81.5,
+          193.5,
+          98.1,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 87,
+        "height": 335,
+        "asset": null,
+        "mesh": {
+          "vertices": 17,
+          "triangles": 20,
+          "weightedBones": [
+            "zuoxiabai2",
+            "zuoxiabai3",
+            "zuoxiabai4",
+            "zuoxiabai5"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "zuoxiabai1",
+      "parentBone": "zuoxiabai1",
+      "zOrder": 46,
+      "display": "zuoxiabai1",
+      "displayDetail": {
+        "name": "zuoxiabai1",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          75.6,
+          85.4,
+          86.9,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 103,
+        "height": 433,
+        "asset": null,
+        "mesh": {
+          "vertices": 23,
+          "triangles": 27,
+          "weightedBones": [
+            "qianxiabai2",
+            "zuoxiabai2",
+            "qianxiabai3",
+            "zuoxiabai3",
+            "qianxiabai4",
+            "zuoxiabai4",
+            "qianxiabai5",
+            "zuoxiabai5"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "youxiabai",
+      "parentBone": "youxiabai7",
+      "zOrder": 47,
+      "display": "youxiabai",
+      "displayDetail": {
+        "name": "youxiabai",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -141.6,
+          308.1,
+          120.9,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 218,
+        "height": 900,
+        "asset": null,
+        "mesh": {
+          "vertices": 28,
+          "triangles": 36,
+          "weightedBones": [
+            "yaodai9",
+            "youxiabai",
+            "youxiabai2",
+            "youxiabai3",
+            "youxiabai7",
+            "youxiabai4",
+            "youxiabai8",
+            "youxiabai5",
+            "youxiabai9"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "zuoxiabai",
+      "parentBone": "zuoxiabai1",
+      "zOrder": 48,
+      "display": "zuoxiabai",
+      "displayDetail": {
+        "name": "zuoxiabai",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          75.6,
+          85.4,
+          86.9,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 73,
+        "height": 727,
+        "asset": null,
+        "mesh": {
+          "vertices": 41,
+          "triangles": 52,
+          "weightedBones": [
+            "yaodai9",
+            "zuoxiabai1",
+            "zuoxiabai2",
+            "zuoxiabai3",
+            "zuoxiabai4",
+            "zuoxiabai5"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "zuokaijia",
+      "parentBone": "zuokaijia",
+      "zOrder": 49,
+      "display": "zuokaijia",
+      "displayDetail": {
+        "name": "zuokaijia",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          86.4,
+          64.8,
+          84.9,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 90,
+        "height": 521,
+        "asset": null,
+        "mesh": {
+          "vertices": 27,
+          "triangles": 33,
+          "weightedBones": [
+            "yaodai9",
+            "zuokaijia",
+            "zuokaijia2",
+            "zuokaijia3"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "qianxiabai",
+      "parentBone": "qianxiabai6",
+      "zOrder": 50,
+      "display": "qianxiabai",
+      "displayDetail": {
+        "name": "qianxiabai",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -16.2,
+          67.6,
+          109,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 321,
+        "height": 820,
+        "asset": null,
+        "mesh": {
+          "vertices": 47,
+          "triangles": 69,
+          "weightedBones": [
+            "yaodai9",
+            "qianxiabai",
+            "qianxiabai6",
+            "qianxiabai2",
+            "qianxiabai7",
+            "qianxiabai3",
+            "qianxiabai8",
+            "qianxiabai4",
+            "qianxiabai9",
+            "qianxiabai5",
+            "qianxiabai10"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "yaodai9",
+      "parentBone": "yaodai9",
+      "zOrder": 51,
+      "display": "yaodai9",
+      "displayDetail": {
+        "name": "yaodai9",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          26.6,
+          9,
+          -0.2,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 219,
+        "height": 116,
+        "asset": null,
+        "mesh": {
+          "vertices": 20,
+          "triangles": 18,
+          "weightedBones": []
+        }
+      }
+    },
+    {
+      "slot": "kaijia6",
+      "parentBone": "kaijia8",
+      "zOrder": 52,
+      "display": "kaijia6",
+      "displayDetail": {
+        "name": "kaijia6",
+        "type": "image",
+        "transform": [
+          316.2,
+          -25.8,
+          -139.6,
+          3.57,
+          3.57
+        ],
+        "global": [
+          -249.8,
+          312.2,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 150,
+        "height": 217,
+        "asset": null
+      }
+    },
+    {
+      "slot": "kaijia5",
+      "parentBone": "kaijia6",
+      "zOrder": 53,
+      "display": "kaijia5",
+      "displayDetail": {
+        "name": "kaijia5",
+        "type": "image",
+        "transform": [
+          294.2,
+          -4.1,
+          -134.3,
+          3.58,
+          3.58
+        ],
+        "global": [
+          -199.9,
+          250.9,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 136,
+        "height": 175,
+        "asset": null
+      }
+    },
+    {
+      "slot": "kaijia4",
+      "parentBone": "kaijia4",
+      "zOrder": 54,
+      "display": "kaijia4",
+      "displayDetail": {
+        "name": "kaijia4",
+        "type": "image",
+        "transform": [
+          230.3,
+          6.5,
+          -120.6,
+          3.59,
+          3.56
+        ],
+        "global": [
+          -153.6,
+          188.2,
+          0,
+          0.72,
+          0.71
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 88,
+        "height": 157,
+        "asset": null
+      }
+    },
+    {
+      "slot": "kajian3",
+      "parentBone": "kajian3",
+      "zOrder": 55,
+      "display": "kajian3",
+      "displayDetail": {
+        "name": "kajian3",
+        "type": "image",
+        "transform": [
+          236.4,
+          -15,
+          -126.9,
+          3.56,
+          3.56
+        ],
+        "global": [
+          -119.2,
+          130.5,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 94,
+        "height": 165,
+        "asset": null
+      }
+    },
+    {
+      "slot": "kaijia2",
+      "parentBone": "kaijia2",
+      "zOrder": 56,
+      "display": "kaijia2",
+      "displayDetail": {
+        "name": "kaijia2",
+        "type": "image",
+        "transform": [
+          180.1,
+          2.3,
+          -126.9,
+          3.58,
+          3.57
+        ],
+        "global": [
+          -92.7,
+          81.4,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 97,
+        "height": 123,
+        "asset": null
+      }
+    },
+    {
+      "slot": "kaijia1",
+      "parentBone": "yaodai9",
+      "zOrder": 57,
+      "display": "kaijia1",
+      "displayDetail": {
+        "name": "kaijia1",
+        "type": "image",
+        "transform": [
+          -501.6,
+          58.2,
+          0.2,
+          3.57,
+          3.57
+        ],
+        "global": [
+          -74,
+          21.1,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 95,
+        "height": 194,
+        "asset": null
+      }
+    },
+    {
+      "slot": "yaodai7",
+      "parentBone": "yaodai8",
+      "zOrder": 58,
+      "display": "yaodai7",
+      "displayDetail": {
+        "name": "yaodai7",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          61.1,
+          44.5,
+          94.2,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 152,
+        "height": 386,
+        "asset": null,
+        "mesh": {
+          "vertices": 26,
+          "triangles": 32,
+          "weightedBones": [
+            "yaodai9",
+            "yaodai8",
+            "yaodai10",
+            "yaodai11",
+            "yaodai12"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "yaodai4",
+      "parentBone": "yaodai4",
+      "zOrder": 59,
+      "display": "yaodai4",
+      "displayDetail": {
+        "name": "yaodai4",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          22.5,
+          60,
+          119,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 286,
+        "height": 366,
+        "asset": null,
+        "mesh": {
+          "vertices": 27,
+          "triangles": 33,
+          "weightedBones": [
+            "yaodai9",
+            "yaodai4",
+            "yaodai5",
+            "yaodai6",
+            "yaodai7"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "yaodai1",
+      "parentBone": "yaodai1",
+      "zOrder": 60,
+      "display": "yaodai1",
+      "displayDetail": {
+        "name": "yaodai1",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          55,
+          34.3,
+          105.9,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 132,
+        "height": 205,
+        "asset": null,
+        "mesh": {
+          "vertices": 24,
+          "triangles": 28,
+          "weightedBones": [
+            "yaodai9",
+            "yaodai1",
+            "yaodai2",
+            "yaodai3"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "youjianjia4",
+      "parentBone": "youjianjia2",
+      "zOrder": 61,
+      "display": "youjianjia4",
+      "displayDetail": {
+        "name": "youjianjia4",
+        "type": "image",
+        "transform": [
+          420.9,
+          -24,
+          176.1,
+          3.57,
+          3.58
+        ],
+        "global": [
+          -198.9,
+          -201.6,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 190,
+        "height": 239,
+        "asset": null
+      }
+    },
+    {
+      "slot": "yougebo",
+      "parentBone": "yougebo",
+      "zOrder": 62,
+      "display": "yougebo",
+      "displayDetail": {
+        "name": "yougebo",
+        "type": "image",
+        "transform": [
+          490.8,
+          -11.4,
+          -159.4,
+          3.58,
+          3.58
+        ],
+        "global": [
+          -182.6,
+          -150.9,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 294,
+        "height": 180,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youjianjia3",
+      "parentBone": "youjianjia1",
+      "zOrder": 63,
+      "display": "youjianjia3",
+      "displayDetail": {
+        "name": "youjianjia3",
+        "type": "image",
+        "transform": [
+          334.9,
+          63.5,
+          162,
+          3.61,
+          3.57
+        ],
+        "global": [
+          -152,
+          -251.9,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 104,
+        "height": 69,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youjianjia2",
+      "parentBone": "youjianjia2",
+      "zOrder": 64,
+      "display": "youjianjia2",
+      "displayDetail": {
+        "name": "youjianjia2",
+        "type": "image",
+        "transform": [
+          175.2,
+          62.4,
+          176.1,
+          3.57,
+          3.58
+        ],
+        "global": [
+          -148.5,
+          -215.5,
+          0,
+          0.72,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 216,
+        "height": 176,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youjianjia1",
+      "parentBone": "youjianjia1",
+      "zOrder": 65,
+      "display": "youjianjia1",
+      "displayDetail": {
+        "name": "youjianjia1",
+        "type": "image",
+        "transform": [
+          249.3,
+          -82.2,
+          162,
+          3.58,
+          3.89
+        ],
+        "global": [
+          -144.7,
+          -218.7,
+          0,
+          0.72,
+          0.78
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 239,
+        "height": 180,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youshou3",
+      "parentBone": "youbi",
+      "zOrder": 66,
+      "display": "youshou3",
+      "displayDetail": {
+        "name": "youshou3",
+        "type": "image",
+        "transform": [
+          778,
+          57.2,
+          -151.3,
+          3.58,
+          3.55
+        ],
+        "global": [
+          -357.3,
+          -76.8,
+          0,
+          0.72,
+          0.71
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 72,
+        "height": 53,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youshou2",
+      "parentBone": "youshou2",
+      "zOrder": 67,
+      "display": "youshou2",
+      "displayDetail": {
+        "name": "youshou2",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -320.6,
+          -84.4,
+          106.6,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 113,
+        "height": 154,
+        "asset": null,
+        "mesh": {
+          "vertices": 18,
+          "triangles": 20,
+          "weightedBones": [
+            "youbi",
+            "youshou2"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "wuqi",
+      "parentBone": "wuqi",
+      "zOrder": 68,
+      "display": "wuqi",
+      "displayDetail": {
+        "name": "wuqi",
+        "type": "image",
+        "transform": [
+          -72,
+          -7.6,
+          -16.4,
+          3.58,
+          3.62
+        ],
+        "global": [
+          -324.3,
+          -43.4,
+          0,
+          0.72,
+          0.73
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 391,
+        "height": 173,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youshou1",
+      "parentBone": "youshou2",
+      "zOrder": 69,
+      "display": "youshou1",
+      "displayDetail": {
+        "name": "youshou1",
+        "type": "image",
+        "transform": [
+          205.2,
+          30,
+          -106.6,
+          3.56,
+          3.57
+        ],
+        "global": [
+          -338.2,
+          -46.6,
+          0,
+          0.71,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 79,
+        "height": 81,
+        "asset": null
+      }
+    },
+    {
+      "slot": "youbi",
+      "parentBone": "youbi",
+      "zOrder": 70,
+      "display": "youbi",
+      "displayDetail": {
+        "name": "youbi",
+        "type": "image",
+        "transform": [
+          408.7,
+          139.3,
+          -153.5,
+          3.08,
+          3.4
+        ],
+        "global": [
+          -300.2,
+          -126.9,
+          -2.1,
+          0.62,
+          0.68
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 254,
+        "height": 196,
+        "asset": null
+      }
+    },
+    {
+      "slot": "zhuangshi1",
+      "parentBone": "zhuangshi2",
+      "zOrder": 71,
+      "display": "zhuangshi1",
+      "displayDetail": {
+        "name": "zhuangshi1",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          57.3,
+          -138.6,
+          77.7,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 238,
+        "height": 108,
+        "asset": null,
+        "mesh": {
+          "vertices": 16,
+          "triangles": 14,
+          "weightedBones": [
+            "zhuangshi1",
+            "zhuangshi2"
+          ]
+        }
+      }
+    },
+    {
+      "slot": "jiao1",
+      "parentBone": "tou",
+      "zOrder": 72,
+      "display": "jiao1",
+      "displayDetail": {
+        "name": "jiao1",
+        "type": "image",
+        "transform": [
+          783.6,
+          -91,
+          61.6,
+          3.56,
+          3.57
+        ],
+        "global": [
+          23.4,
+          -360.1,
+          0,
+          0.71,
+          0.72
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 108,
+        "height": 242,
+        "asset": null
+      }
+    },
+    {
+      "slot": "erhuan1",
+      "parentBone": "erhuan1",
+      "zOrder": 73,
+      "display": "erhuan1",
+      "displayDetail": {
+        "name": "erhuan1",
+        "type": "mesh",
+        "transform": [
+          0,
+          0,
+          0,
+          1,
+          1
+        ],
+        "global": [
+          -45.9,
+          -255.5,
+          136.9,
+          0.2,
+          0.2
+        ],
+        "pivot": [
+          0.5,
+          0.5
+        ],
+        "width": 106,
+        "height": 63,
+        "asset": null,
+        "mesh": {
+          "vertices": 9,
+          "triangles": 7,
+          "weightedBones": [
+            "tou",
+            "erhuan1"
+          ]
+        }
+      }
+    }
+  ],
+  "animationTracks": {
+    "idle": {
+      "frames": [
+        0,
+        80
+      ],
+      "bones": 120,
+      "slots": 1,
+      "ffds": 8,
+      "boneNames": [
+        "bone",
+        "yaodai9",
+        "shenti",
+        "yaodai1",
+        "yaodai4",
+        "yaodai8",
+        "zuokaijia",
+        "qianxiabai",
+        "zuoxiabai1",
+        "qianxiabai6",
+        "youxiabai",
+        "pifeng1",
+        "pifeng15",
+        "youxiabai6",
+        "shenti2",
+        "yaodai2",
+        "yaodai5",
+        "yaodai10",
+        "kajian3",
+        "zuokaijia2",
+        "qianxiabai2",
+        "zuoxiabai2",
+        "qianxiabai7",
+        "youxiabai2",
+        "pifeng2",
+        "pifeng16",
+        "pifeng17",
+        "youxiabai10",
+        "tou",
+        "zuogebo",
+        "yougebo",
+        "yaodai3",
+        "yaodai6",
+        "yaodai11",
+        "kaijia4",
+        "zuokaijia3",
+        "qianxiabai3",
+        "zuoxiabai3",
+        "qianxiabai8",
+        "youxiabai3",
+        "youxiabai7",
+        "pifeng3",
+        "pifeng8",
+        "pifeng14",
+        "pifeng18",
+        "youxiabai11",
+        "youdaizi",
+        "zuodaizi",
+        "zuoshou5",
+        "zuojianjia1",
+        "zuojianjia",
+        "youbi",
+        "yaodai7",
+        "yaodai12",
+        "kaijia6",
+        "qianxiabai4",
+        "zuoxiabai4",
+        "qianxiabai9",
+        "youxiabai4",
+        "youxiabai8",
+        "pifeng4",
+        "pifeng9",
+        "pifeng19",
+        "erhuan1",
+        "erhuan2",
+        "toufa8",
+        "toufa7",
+        "toufa2",
+        "toufa4",
+        "toufa11",
+        "toufa14",
+        "toufa16",
+        "toufa1",
+        "toufa21",
+        "toufa23",
+        "youjianjia2",
+        "youjianjia1",
+        "youxiabai12",
+        "zuoshou7",
+        "youshou2",
+        "kaijia8",
+        "qianxiabai5",
+        "zuoxiabai5",
+        "qianxiabai10",
+        "youxiabai5",
+        "youxiabai9",
+        "pifeng10",
+        "toufa9",
+        "toufa10",
+        "toufa3",
+        "toufa5",
+        "toufa12",
+        "toufa15",
+        "toufa17",
+        "toufa19",
+        "toufa22",
+        "toufa24",
+        "zhuangshi1",
+        "youxiabai13",
+        "zuoshou10",
+        "ll",
+        "zuoshou6",
+        "zuoshou11",
+        "pifeng6",
+        "pifeng11",
+        "toufa6",
+        "toufa13",
+        "toufa18",
+        "toufa20",
+        "zuoshou2",
+        "ll2",
+        "zuoshou8",
+        "zuoshou12",
+        "pifeng7",
+        "pifeng12",
+        "zuoshou3",
+        "ll3",
+        "zuoshou9",
+        "zuoshou13",
+        "pifeng13"
+      ],
+      "slotNames": [
+        "youshou1"
+      ]
+    },
+    "sword_draw_45f": {
+      "frames": [
+        0,
+        45
+      ],
+      "bones": 4,
+      "slots": 0,
+      "ffds": 0,
+      "boneNames": [
+        "yougebo",
+        "youbi",
+        "youshou2",
+        "wuqi"
+      ],
+      "slotNames": []
+    },
+    "sword_full_45f": {
+      "frames": [
+        0,
+        45
+      ],
+      "bones": 7,
+      "slots": 0,
+      "ffds": 0,
+      "boneNames": [
+        "zuogebo",
+        "yougebo",
+        "zuoshou5",
+        "youbi",
+        "zuoshou7",
+        "youshou2",
+        "wuqi"
+      ],
+      "slotNames": []
+    },
+    "sword_slash_30f": {
+      "frames": [
+        0,
+        30
+      ],
+      "bones": 18,
+      "slots": 0,
+      "ffds": 1,
+      "boneNames": [
+        "yaodai9",
+        "yaodai1",
+        "yaodai8",
+        "qianxiabai",
+        "youxiabai",
+        "pifeng1",
+        "shenti2",
+        "pifeng2",
+        "tou",
+        "zuogebo",
+        "yougebo",
+        "pifeng8",
+        "youdaizi",
+        "zuodaizi",
+        "youbi",
+        "pifeng9",
+        "youshou2",
+        "wuqi"
+      ],
+      "slotNames": []
+    }
+  },
+  "rules": [
+    "装配/骨架模式(pose)：74 个插槽各自挂一张图片或网格，可逐件用 update_slot_transform 移动/旋转/缩放；相对父骨骼本地坐标。",
+    "动画模式(animation)：当前帧调用 update_slot_transform 或 update_bone 会自动打关键帧；先父后子串行改骨骼。",
+    "image 显示对象刚性跟随所属骨骼；mesh 显示对象按权重跨骨骼平滑变形（如 youshou2 权重绑定 youbi+youshou2，inspect_mesh healthy=true）。",
+    "idle 原动画驱动 120 根骨骼 + 8 条 FFD + 1 条插槽 displayIndex，其中 youxiabai/zuoxiabai*/pifeng*/yaodai* 才是各片衣袖/披风/腰带的独立运动骨。",
+    "旧 sword_draw_45f 只写 4 根骨(rotate)，0 插槽/0 FFD，所以白金大袖不会单独随臂挥出；正确做法是连衣袖/肩甲/飘带对应骨骼与插槽一起逐帧驱动。"
+  ]
+}
