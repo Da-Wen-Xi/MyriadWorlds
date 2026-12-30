@@ -4,7 +4,7 @@
   "fileIdPrefix": "cloud://myriadworlds-d1gnipk9f3da94280.heroes/heroes/wanjie_hero/",
   "publicBaseUrl": "https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com/v1/storages/object/heroes/heroes/wanjie_hero/",
   "bucket": "heroes",
-  "cacheTag": "v5",
+  "cacheTag": "v15",
   "heroes": [
     "wanjie_hero"
   ],

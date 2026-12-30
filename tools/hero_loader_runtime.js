@@ -131,17 +131,35 @@ function hcFetch(hero,name,dir){
   catch(_){}
   var def=HC_MAN.heroes&&HC_MAN.heroes[hero],urlBase=def&&def.urlBase,skeUrl=def&&def.skeUrl;
   var overSke=name==="ske.json"&&skeUrl;
-  var id=HC_CFG.fileIdRoot+hero+"/"+name,url=overSke?skeUrl:((urlBase||HC_CFG.publicRoot+hero+"/")+name);
-  var steps=(urlBase||overSke)?[1]:[0,1];
+  var id=HC_CFG.fileIdRoot+hero+"/"+name,url=(urlBase||HC_CFG.publicRoot+hero+"/")+name;
+  var steps=urlBase?[1]:[0,1];
+  if(overSke&&steps.indexOf(2)<0)steps.push(2);
+  function persist(tmp){
+    // wx.downloadFile 在 PC/部分基础库返回 http://tmp/<hash> 虚拟临时路径，
+    // saveFile 对其可能失败并消耗临时文件；优先 readFileSync+writeFileSync 直写落盘。
+    // 绝不返回不可读的临时路径，否则后续 readFileSync 会报 not found。
+    try{
+      var data=F.readFileSync(tmp);
+      F.writeFileSync(dest,data);
+      return Promise.resolve({path:dest,cached:!1,saved:!0});
+    }catch(e1){
+      return new Promise(function(R,J){
+        F.saveFile({tempFilePath:tmp,filePath:dest,success:function(){R({path:dest,cached:!1,saved:!0})},fail:function(e2){J(e2||e1)}})
+      }).catch(function(e2){
+        try{F.accessSync(dest);return{path:dest,cached:!1,saved:!0}}
+        catch(_){throw e2}
+      });
+    }
+  }
   function step(k){
     if(k>=steps.length)return Promise.reject(new Error("cloud fetch failed: "+hero+"/"+name));
     var i=steps[k];
     return new Promise(function(R,J){
       if(i===0){if(wx.cloud&&wx.cloud.downloadFile)wx.cloud.downloadFile({fileID:id,success:function(r){R(r.tempFilePath)},fail:J});else J(new Error("no wx.cloud"))}
-      else wx.downloadFile({url:url,success:function(r){R(r.tempFilePath)},fail:J})
-    }).then(function(tmp){return new Promise(function(R){F.saveFile({tempFilePath:tmp,filePath:dest,success:function(){R(dest)},fail:function(){R(tmp)}})})})
-      .then(function(p){return{path:p,cached:!1,saved:p===dest,source:i===0?"cloud":"http"}})
-      .catch(function(err){console.warn("[DB-CLOUD-RETRY]",hero,name,i,err&&err.errMsg);return step(k+1)})
+      else wx.downloadFile({url:(i===2?skeUrl:url),success:function(r){R(r.tempFilePath)},fail:J})
+    }).then(persist)
+      .then(function(o){o.source=i===0?"cloud":(i===2?"cdn":"http");return o})
+      .catch(function(err){console.warn("[DB-CLOUD-RETRY]",hero,name,i,err&&(err.errMsg||err.message||err));return step(k+1)})
   }
   return step(0)
 }
@@ -150,8 +168,12 @@ function hcLoad(hero){
   hcMkdir(hcRoot());
   hcMkdir(dir);
   var idx=hcPrune(heroId);
-  if(wx.cloud&&wx.cloud.init)wx.cloud.init({env:wx.cloud.DYNAMIC_CURRENT_ENV,traceUser:!0});
-  return Promise.all([hcFetch(heroId,"ske.json",dir),hcFetch(heroId,"tex.json",dir),hcFetch(heroId,"tex.png",dir)])
+  try{if(wx.cloud&&wx.cloud.init)wx.cloud.init({env:wx.cloud.DYNAMIC_CURRENT_ENV,traceUser:!0})}
+  catch(e){console.warn("[DB-CLOUD-INIT]",e&&(e.errMsg||e.message||e))}
+  // 串行下载三件套，避免并发临时文件竞争；失败立即进入下一下载源
+  return hcFetch(heroId,"ske.json",dir)
+    .then(function(a){return hcFetch(heroId,"tex.json",dir).then(function(b){return[a,b]})})
+    .then(function(ab){return hcFetch(heroId,"tex.png",dir).then(function(c){return[ab[0],ab[1],c]})})
     .then(function(res){
       var bytes=0;
       for(var q=0;q<res.length;q++){try{bytes+=F.statSync(res[q].path).size}catch(_){}}
