@@ -4,10 +4,11 @@
   "fileIdPrefix": "cloud://myriadworlds-d1gnipk9f3da94280.heroes/heroes/wanjie_hero/",
   "publicBaseUrl": "https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com/v1/storages/object/heroes/heroes/wanjie_hero/",
   "bucket": "heroes",
-  "cacheTag": "v16",
+  "cacheTag": "v19",
   "bundleHeroes": [],
   "heroes": [
-    "wanjie_hero"
+    "wanjie_hero",
+    "hero_0501"
   ],
   "note": "PG 模式云存储：bucket=heroes(public=true, RLS heroes_public_read)，对象键 heroes/wanjie_hero/{ske.json,tex.json,tex.png}。运行时先 wx.cloud.downloadFile(fileID)，失败降级 wx.downloadFile(publicBaseUrl)，并缓存到 wx.env.USER_DATA_PATH/hero_assets/wanjie_hero/。上传命令：tcb storage objects upload tools/hero_packs/wanjie_hero/<name> heroes/wanjie_hero/<name> -b heroes -e myriadworlds-d1gnipk9f3da94280 --upsert"
 }

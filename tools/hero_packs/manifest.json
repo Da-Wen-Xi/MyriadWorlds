@@ -1,13 +1,33 @@
 {
   "heroes": {
     "wanjie_hero": {
+      "engine": "dragonbones",
       "cloudPrefix": "heroes/wanjie_hero/",
       "files": [
         "ske.json",
         "tex.json",
         "tex.png"
       ],
-      "bytes": 448561
+      "bytes": 412503
+    },
+    "hero_0501": {
+      "engine": "spine",
+      "display": {
+        "scale": 0.112,
+        "x": -8,
+        "y": 77.8
+      },
+      "cloudPrefix": "heroes/hero_0501/",
+      "files": [
+        "ske.json",
+        "tex.json",
+        "tex.png"
+      ],
+      "bytes": 754874
     }
+  },
+  "pair": {
+    "enemy": "hero_0501",
+    "player": "wanjie_hero"
   }
 }

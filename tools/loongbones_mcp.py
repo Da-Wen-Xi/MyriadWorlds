@@ -1,10 +1,20 @@
 #!/usr/bin/env python3
 """LoongBones streamable-HTTP MCP 客户端（供导入/导出脚本复用）。"""
 import json
+import os
 import sys
 import urllib.request
 
-URL = 'https://www.loongbones.com/t/lbm_s4PgD1eY7ERl2Ly8I1r4SR8up6H0HKPnsxYstYr4r0s/mcp'
+
+def _default_url():
+    cfg = os.path.expanduser('~/.workbuddy/mcp.json')
+    try:
+        return json.load(open(cfg, encoding='utf-8'))['mcpServers']['loongbones']['url']
+    except Exception:
+        return 'https://www.loongbones.com/t/lbm_s4PgD1eY7ERl2Ly8I1r4SR8up6H0HKPnsxYstYr4r0s/mcp'
+
+
+URL = _default_url()
 SID = None
 
 

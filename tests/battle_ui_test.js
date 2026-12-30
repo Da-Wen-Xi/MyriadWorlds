@@ -184,6 +184,20 @@ assert(animLog.player.every(x => x[0] === 'idle' && x[1] === 0), '我方动作�
 assert(animLog.enemy.every(x => x[0] === 'idle' && x[1] === 0), '敌方受击/普攻未保持基础 POSE 无限循环');
 ok('斩妖剑诀已移除拔剑动作，所有动作保持基础 POSE 无限循环');
 
+// P3.3 技能特效独立层：onHit 按技能触发对应特效，0.55s 自清，不触碰骨骼动画
+assert(inst.fxLayer && inst.fxItems.length === 3, '技能特效层未创建或三技能未各自触发');
+assert(inst.fxItems.map(f => f.kind).join(',') === 'sword,spirit,attack', '技能特效类型映射异常: ' + inst.fxItems.map(f => f.kind).join(','));
+assert(inst.fxItems.every(f => f.node.name === 'Fx_' + f.kind && f.life > 0), '特效节点挂载或初始寿命异常');
+const fxNodes = inst.fxItems.map(f => f.node);
+inst.updateFx(0.3);
+assert(inst.fxItems.length === 3 && inst.fxItems.every(f => f.life > 0), '特效在寿命内被提前销毁');
+inst.updateFx(0.3);
+assert(inst.fxItems.length === 0 && fxNodes.every(n => n.destroyed), '特效到期未销毁清理');
+inst.spawnSkillFx('attack_sword', 'enemy');
+inst.clearFx();
+assert(inst.fxItems.length === 0, 'clearFx 未清空特效');
+ok('3 技能各自触发独立特效并在 0.55s 内自清，骨骼 POSE 不受影响');
+
 // 首页覆盖层：init 后必须构建并盖在战斗页之上；全局触摸兜底只认「战斗」按钮且有启动保护期
 inst.buildHomeScreen();
 assert(inst.homeRoot && inst.homeRoot.children.length > 60, '首页覆盖层未构建或节点过少');

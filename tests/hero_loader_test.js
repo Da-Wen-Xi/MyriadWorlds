@@ -176,6 +176,14 @@ const cc = {
   _RF: { push() {}, pop() {} },
 };
 const dragonBones = { DragonBonesAsset, DragonBonesAtlasAsset, ArmatureDisplay, DragonBoneSocket, ImageAsset };
+class SkeletonData { constructor() { this.textures = []; this.textureNames = []; } }
+class Skeleton {
+  set skeletonData(v) { this._skeletonData = v; }
+  get skeletonData() { return this._skeletonData; }
+  setAnimation(track, name, loop) { this.anim = { track, name, loop }; }
+}
+const sp = { SkeletonData, Skeleton };
+cc.sp = sp;
 const NODE = { RoleRoot: 'RoleRoot', HandSocket: 'HandSocket' };
 const deps = {
   cc,
@@ -216,6 +224,7 @@ sandbox.System = {
   },
 };
 sandbox.GameGlobal = sandbox;
+sandbox.__wjCC = Object.assign({}, cc, { cclegacy: cc, resources: cc.resources, dragonBones });
 vm.createContext(sandbox);
 vm.runInContext(fs.readFileSync(MAIN_JS, 'utf8'), sandbox, { filename: 'assets/main/index.js' });
 
@@ -363,12 +372,34 @@ const h2 = seedCloudHero('hero_050602', 1024, 1024);
   assert.strictEqual(hiddenRole.root.active, true, '挂载真实骨骼后必须恢复 RoleRoot 可见');
   console.log('[OK] 云加载期只隐藏占位部件，RoleRoot 始终可见（真机空白回归）');
 
+  // 9b. Spine 3.8 分支：hero_0501 走引擎内置 cc.sp，不触碰 DragonBones 资产
+  const spId = 'hero_0501_spine_test';
+  const spSke = JSON.stringify({ skeleton: { spine: '3.8.84' }, bones: [{ name: 'root' }], animations: { idle: {} } });
+  const spAtlas = 'hero_0501_clean.png\nsize: 2048,2048\nformat: RGBA8888\n';
+  seedCloudHero(spId, 2048, 2310);
+  cloudFiles.set(fileIdRoot + spId + '/ske.json', Buffer.from(spSke));
+  cloudFiles.set(fileIdRoot + spId + '/tex.json', Buffer.from(spAtlas));
+  httpFiles.set(publicRoot + spId + '/ske.json', Buffer.from(spSke));
+  httpFiles.set(publicRoot + spId + '/tex.json', Buffer.from(spAtlas));
+  sandbox.__heroManifest.heroes[spId] = { engine: 'spine', display: { scale: 0.128, x: 12, y: 77.8 } };
+  const asp = await heroMod.loadHeroAssets(spId);
+  assert.strictEqual(asp.engine, 'spine');
+  assert.strictEqual(asp.spineData._atlasText, spAtlas);
+  assert.strictEqual(asp.spineData.textureNames[0], 'hero_0501_clean.png');
+  const spRole = { root: new Node('RoleRoot'), nodes: { RoleRoot: {}, HandSocket: {}, Body: {} } };
+  const attached = heroMod.attachHero(spRole, asp);
+  assert.strictEqual(attached.display.constructor.name, 'Skeleton');
+  assert.strictEqual(attached.display.anim.name, 'idle');
+  assert.strictEqual(attached.display.anim.loop, true);
+  assert.strictEqual(spRole.root.active, true);
+  console.log('[OK] Spine 3.8 角色走 cc.sp 加载并挂载 Skeleton（不串 DragonBones）');
+
   // 10. 主包体积门控
   const sizeOut = execFileSync(process.execPath, [path.join(ROOT, 'tools', 'check_package_size.js')], { encoding: 'utf8' });
   assert.ok(sizeOut.includes('OK:'), '主包体积门控未通过');
   console.log('[OK] ' + sizeOut.split('\n').find(l => l.includes('total')).trim());
 
-  console.log('\nHERO_LOADER_TEST_PASS 11/11');
+  console.log('\nHERO_LOADER_TEST_PASS 12/12');
 })().catch(err => {
   console.error(err);
   process.exit(1);

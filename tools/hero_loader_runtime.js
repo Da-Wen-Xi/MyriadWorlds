@@ -84,11 +84,24 @@ function hcPlayReady(d,anim,times){
 }
 GameGlobal.__hcPlayReady=hcPlayReady;
 function hcAttachHero(e,o){
+  var disp=(HC_MAN.heroes&&HC_MAN.heroes[o.heroId]&&HC_MAN.heroes[o.heroId].display)||{},
+    sc=disp.scale||0.128,dx=void 0===disp.x?12:disp.x,dy=void 0===disp.y?77.8:disp.y;
+  if(o.engine==="spine"&&o.spineData){
+    var CC0=GameGlobal.__wjCC||{},SP=CC0.sp||(o&&o.sp)||null;
+    if(!SP||!SP.Skeleton||!SP.SkeletonData)throw new Error("spine runtime unavailable");
+    var sn=new a("SpineHero");e.root.addChild(sn);
+    sn.addComponent(r).setContentSize(77,135);
+    var sk=sn.addComponent(SP.Skeleton);
+    sk.skeletonData=o.spineData;
+    sn.setPosition(dx,dy,0),sn.setScale(sc,sc,1),sn.angle=disp.angle||0;
+    try{sk.setAnimation(0,"idle",!0)}catch(err){console.warn("[SP-ANIM]",err)}
+    Object.keys(e.nodes).forEach(function(k){k!==s.RoleRoot&&k!==s.HandSocket&&(e.nodes[k].active=!1)});
+    e.root.active=!0;
+    return{display:sk,socketNode:null,spineNode:sn}
+  }
   var n=new a("DragonBonesHero");e.root.addChild(n),
   n.addComponent(r).setContentSize(77,135);
   var d=n.addComponent(t.ArmatureDisplay);
-  var disp=(HC_MAN.heroes&&HC_MAN.heroes[o.heroId]&&HC_MAN.heroes[o.heroId].display)||{},
-    sc=disp.scale||0.128,dx=void 0===disp.x?12:disp.x,dy=void 0===disp.y?77.8:disp.y;
   d.dragonAsset=o.ske,d.dragonAtlasAsset=o.atlas,d.armatureName=o.armatureName||i,
   n.setPosition(dx,dy,0),n.setScale(sc,sc,1),n.angle=disp.angle||0,hcPlayReady(d,"idle",0);
   var c=null,l=(d.querySocketPathByName("HandSocket")||[]).concat(d.querySocketPathByName("youshou2")||[]);
@@ -171,8 +184,15 @@ function hcFetch(hero,name,dir){
     if(k>=steps.length)return Promise.reject(new Error("cloud fetch failed: "+hero+"/"+name));
     var i=steps[k];
     return new Promise(function(R,J){
-      if(i===0){if(wx.cloud&&wx.cloud.downloadFile)wx.cloud.downloadFile({fileID:id,success:function(r){R(r.tempFilePath)},fail:J});else J(new Error("no wx.cloud"))}
-      else wx.downloadFile({url:(i===2?skeUrl:url),success:function(r){R(r.tempFilePath)},fail:J})
+      var settled=!1,tm=null;
+      function clr(){if(tm&&typeof clearTimeout==="function")clearTimeout(tm)}
+      function ok(v){if(!settled){settled=!0;clr();R(v)}}
+      function no(e){if(!settled){settled=!0;clr();J(e)}}
+      tm=typeof setTimeout==="function"?setTimeout(function(){no(new Error("download timeout 15s: "+hero+"/"+name))},15000):null;
+      try{
+        if(i===0){if(wx.cloud&&wx.cloud.downloadFile)wx.cloud.downloadFile({fileID:id,success:function(r){ok(r.tempFilePath)},fail:no});else no(new Error("no wx.cloud"))}
+        else wx.downloadFile({url:(i===2?skeUrl:url),success:function(r){ok(r.tempFilePath)},fail:no})
+      }catch(e){no(e)}
     }).then(persist)
       .then(function(o){o.source=i===0?"cloud":(i===2?"cdn":"http");return o})
       .catch(function(err){
@@ -224,10 +244,11 @@ function hcLoad(hero,retry){
         var dest=meta.paths[2],def=HC_MAN.heroes&&HC_MAN.heroes[heroId];
         var pngUrl=(def&&def.urlBase?def.urlBase:HC_CFG.publicRoot+heroId+"/")+"tex.png";
         var bundlePng=(HC_CFG.bundleHeroes||[]).indexOf(heroId)>=0?HC_CFG.bundleDir+"tex.png":null;
-        function fail(err){if(!done){done=!0;J(err)}}
+        function fail(err){if(!done){done=!0;if(imTm&&typeof clearTimeout==="function")clearTimeout(imTm);J(err)}}
+        var imTm=typeof setTimeout==="function"?setTimeout(function(){next(new Error("tex.png load timeout 15s"))},15000):null;
         im.onload=function(){
           if(done)return;
-          done=!0;
+          done=!0;if(imTm&&typeof clearTimeout==="function")clearTimeout(imTm);
           if(im.width<64||im.height<64){
             if(meta.hit&&!retry){
               console.warn("[DB-CLOUD] 检测到损坏纹理缓存，清理后重下:",heroId,im.width,im.height);
@@ -235,6 +256,32 @@ function hcLoad(hero,retry){
               return hcLoad(heroId,1).then(R,J)
             }
             return fail(new Error("tex.png 尺寸异常: "+im.width+"x"+im.height))
+          }
+          // 与 Q 版背景一致：新建 Texture2D/ImageAsset，避免复用 Cocos 反序列化模板纹理导致 GPU 侧无图
+          var CC=GameGlobal.__wjCC||{};
+          var ia=new (CC.ImageAsset||t.ImageAsset)();
+          ia._nativeData=im;ia._width=im.width;ia._height=im.height;
+          var tex=new (CC.Texture2D||o.Texture2D)();
+          tex.mipmaps=[ia];
+          // Spine 3.8.84 无损素材分支：引擎已内置 cc.sp，直接构造 SkeletonData，主包零美术
+          // 清单未显式声明 engine 时按骨架 JSON 结构自动识别，避免把 Spine 数据喂给 DragonBones 解析而卡死
+          var spDef=(HC_MAN.heroes&&HC_MAN.heroes[heroId])||{};
+          var isSpine=spDef.engine==="spine"||(!spDef.engine&&/"skeleton"\\s*:\\s*\\{[\\s\\S]*"spine"\\s*:/.test(SK));
+          if(isSpine){
+            var SP=CC.sp||(o&&o.sp)||null;
+            if(!SP||!SP.SkeletonData||!SP.Skeleton)return fail(new Error("spine runtime unavailable"));
+            try{
+              var sd=new SP.SkeletonData();
+              sd._skeletonJson=JSON.parse(SK);
+              sd._atlasText=AK;
+              sd.textures=[tex];
+              sd.textureNames=[AK.split("\\n")[0].trim()];
+              sd.scale=1;sd.name=heroId;
+              sd._uuid="sp_ske_"+heroId+"_"+HC_CFG.tag;
+              console.log("[SP-CLOUD]",heroId,SK.length,im.width,im.height,meta.hit?"cache":"download",meta.source);
+              R({spineData:sd,engine:"spine",heroId:heroId,cacheHit:meta.hit});
+            }catch(err){fail(err)}
+            return
           }
           // 沿用已验收的 resources.load 实例化路径，避免微信端紧凑反序列化 field 为空
           var d="dragonbones/wanjie_hero";
@@ -244,11 +291,6 @@ function hcLoad(hero,retry){
               if(err1||!atlas0)return fail(err1||new Error("atlas load failed"));
               try{
                 var ske=hcClone(ske0),atlas=hcClone(atlas0);
-                // 与 Q 版背景一致：新建 Texture2D/ImageAsset，避免复用 Cocos 反序列化模板纹理导致 GPU 侧无图
-                var ia=new (GameGlobal.__wjCC&&GameGlobal.__wjCC.ImageAsset||t.ImageAsset)();
-                ia._nativeData=im;ia._width=im.width;ia._height=im.height;
-                var tex=new (GameGlobal.__wjCC&&GameGlobal.__wjCC.Texture2D||o.Texture2D)();
-                tex.mipmaps=[ia];
                 atlas._texture=tex;
                 ske.dragonBonesJson=SK;
                 ske._uuid="db_ske_"+heroId+"_"+HC_CFG.tag;

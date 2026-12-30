@@ -320,6 +320,61 @@ o.playAttack=function(t,e,o,i,a){
 },
 `;
 
+/** P3.3 技能特效第一版：程序化 Graphics 独立特效层，onHit 触发、按寿命自清，不触碰骨骼与 POSE */
+const FX_V1 = MARK + `
+o.spawnSkillFx=function(skill,side){
+  ${UI_SKIN}
+  if(!this.fxLayer)return null;
+  var kind=/(sword|slash)/i.test(skill||"")?"sword":(/staff|spirit|bolt/i.test(skill||"")?"spirit":"attack");
+  var pos=g(270,"enemy"===side?316:656);
+  var node=new a("Fx_"+kind);this.fxLayer.addChild(node);
+  node.addComponent(n).setContentSize(p,f);
+  var G=node.addComponent(s);
+  var item={node:node,g:G,kind:kind,cx:pos.x,cy:pos.y,life:0.55,maxLife:0.55};
+  this.fxItems=this.fxItems||[];this.fxItems.push(item);
+  this.drawFxItem(item);
+  return item
+},
+o.drawFxItem=function(it){
+  ${UI_SKIN}
+  var G=it.g,t=1-Math.max(0,it.life)/it.maxLife,k=it.kind,cx=it.cx,cy=it.cy,r,ang,j,x,y,alpha=Math.round(235*(1-t*t));
+  G.clear();
+  if("sword"===k){
+    r=42+62*t;
+    G.strokeColor=C(255,224,140,alpha);G.lineWidth=4*(1-t)+1;
+    for(j=0;j<11;j++){ang=-1.15+2.3*j/10;x=cx+Math.cos(ang)*r;y=cy+Math.sin(ang)*r*0.72;j===0?G.moveTo(x,y):G.lineTo(x,y)}
+    G.stroke();
+    G.strokeColor=C(255,252,230,alpha);G.lineWidth=2;
+    for(j=0;j<2;j++){ang=-0.55+j*1.1;G.moveTo(cx+Math.cos(ang)*(r-24),cy+Math.sin(ang)*(r-24)*0.72);G.lineTo(cx+Math.cos(ang)*(r+16),cy+Math.sin(ang)*(r+16)*0.72)}
+    G.stroke();
+    G.fillColor=C(255,238,176,alpha);
+    for(j=0;j<6;j++){ang=-1.2+2.4*j/5;x=cx+Math.cos(ang)*(r+10);y=cy+Math.sin(ang)*(r+10)*0.72;G.circle(x,y,2.4*(1-t)+0.6);G.fill()}
+  }else if("spirit"===k){
+    r=24+70*t;
+    G.strokeColor=C(126,214,250,alpha);G.lineWidth=3*(1-t)+1;G.circle(cx,cy,r);G.stroke();
+    G.strokeColor=C(228,248,255,alpha);G.lineWidth=1.6;G.circle(cx,cy,r*0.62);G.stroke();
+    G.fillColor=C(180,236,255,alpha);
+    for(j=0;j<8;j++){ang=Math.PI*2*j/8+t*1.2;x=cx+Math.cos(ang)*r*0.82;y=cy+Math.sin(ang)*r*0.82;G.circle(x,y,2.2*(1-t)+0.6);G.fill()}
+  }else{
+    r=26+44*t;
+    G.strokeColor=C(255,244,220,alpha);G.lineWidth=2.6*(1-t)+0.8;
+    for(j=0;j<7;j++){ang=-0.85+1.7*j/6;x=cx+Math.cos(ang)*r;y=cy+Math.sin(ang)*r*0.7;j===0?G.moveTo(x,y):G.lineTo(x,y)}
+    G.stroke();
+    G.fillColor=C(255,226,168,alpha);
+    for(j=0;j<3;j++){ang=-0.5+j*0.5;G.circle(cx+Math.cos(ang)*(r+6),cy+Math.sin(ang)*(r+6)*0.7,1.8*(1-t)+0.5);G.fill()}
+  }
+},
+o.updateFx=function(dt){
+  var arr=this.fxItems||[],i,it;
+  for(i=arr.length-1;i>=0;i--){it=arr[i];it.life-=dt;if(it.life<=0){it.node.destroy();arr.splice(i,1)}else this.drawFxItem(it)}
+},
+o.clearFx=function(){
+  var arr=this.fxItems||[],i;
+  for(i=0;i<arr.length;i++)arr[i].node.destroy();
+  this.fxItems=[]
+},
+`;
+
 const REFRESH_UI = MARK + `
 o.refreshUI=function(){
   ${UI_SKIN}
@@ -362,6 +417,31 @@ o.drawAnchorOverlay=function(){
 },
 `;
 
+/** P3.3 技能特效独立层：幂等定向注入，HEAD 重放与已打补丁包均适用 */
+function injectFx(out) {
+  const fxSteps = [
+    ['this.floaterLayer=new a("Floaters");',
+     'this.fxLayer=new a("SkillFx");t.addChild(this.fxLayer);this.fxLayer.addComponent(n).setContentSize(p,f);this.fxItems=[];this.floaterLayer=new a("Floaters");',
+     'this.fxLayer=new a("SkillFx")'],
+    ['n.dbPlay(to,"hurt0",1),',
+     'n.dbPlay(to,"hurt0",1),n.spawnSkillFx&&n.spawnSkillFx(i,to),',
+     'n.spawnSkillFx&&n.spawnSkillFx(i,to)'],
+    ['this.clearFloaters(),this.busy=!1,',
+     'this.clearFloaters(),this.clearFx&&this.clearFx(),this.busy=!1,',
+     'this.clearFx&&this.clearFx()'],
+    // FX_V1 必须落在 HOME_SKIN 标记之前，避免被 patch_home_screen.strip 一并剥除
+    ['o.drawAnchorOverlay=function(){', FX_V1 + 'o.drawAnchorOverlay=function(){', 'o.spawnSkillFx=function'],
+    ['this.enemyRole.update(t);', 'this.enemyRole.update(t);this.updateFx&&this.updateFx(t);', 'this.updateFx&&this.updateFx(t)'],
+  ];
+  for (const [anchor, replacement, guard] of fxSteps) {
+    if (out.indexOf(guard) >= 0) continue;
+    const at = out.indexOf(anchor);
+    if (at < 0) throw new Error('技能特效注入锚点缺失: ' + anchor);
+    out = out.slice(0, at) + replacement + out.slice(at + anchor.length);
+  }
+  return out;
+}
+
 function patch(source) {
   // HEAD 基线可能已含 V1 皮肤；先定向更新骨骼动画段（dbAttackAnim / dbPlay），再走原幂等逻辑
   const oldAnimStart = 'o.dbAttackAnim=function(anim){';
@@ -378,7 +458,7 @@ function patch(source) {
       }
     }
   }
-  if (source.indexOf(MARK) >= 0) return source;
+  if (source.indexOf(MARK) >= 0) return injectFx(source);
   const anchors = [
     ['o.equip=function(', 'o.cycleWeapon=function(){', EQUIP_ANIM],
     ['o.startStage=function(', 'o.handleAction=function(', START_STAGE_ANIM],
@@ -408,7 +488,7 @@ function patch(source) {
       out = out.slice(0, bwStart) + seg.replace(from, to) + out.slice(bwEnd > 0 ? bwEnd : out.length);
     }
   }
-  return out;
+  return injectFx(out);
 }
 
 if (require.main === module) {
