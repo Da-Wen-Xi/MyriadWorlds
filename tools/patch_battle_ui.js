@@ -417,6 +417,94 @@ o.drawAnchorOverlay=function(){
 },
 `;
 
+/** P3.1 战斗反馈增强：回合切换光带 / 受击暖红波纹 / 胜负横光，不移动角色、不改布局与 POSE */
+const FEEDBACK_V1 = MARK + `
+o.spawnFeedback=function(kind,side){
+  ${UI_SKIN}
+  if(!this.feedbackG)return null;
+  var life="round"===kind?0.55:("victory"===kind||"defeat"===kind?0.85:0.28);
+  var it={kind:kind,side:side,cx:270,cy:"enemy"===side?316:656,life:life,maxLife:life};
+  this.fbItems=this.fbItems||[];this.fbItems.push(it);
+  if("round"===kind&&this.roundLabel)this.roundLabel.color=GOLD;
+  if("victory"===kind&&this.statusLabel)this.statusLabel.color=C(156,104,24);
+  if("defeat"===kind&&this.statusLabel)this.statusLabel.color=C(140,32,32);
+  this.drawFeedback();
+  return it
+},
+o._drawFeedbackItem=function(G,it){
+  ${UI_SKIN}
+  var t=1-Math.max(0,it.life)/it.maxLife,pos=g(it.cx,it.cy),alpha,r,w,q;
+  if("hurt"===it.kind){
+    G.fillColor=C(224,86,52,Math.round(26*(1-t)));G.fillRect(-p/2,-f/2,p,f);
+    r=16+48*t;alpha=Math.round(64*(1-t));
+    G.strokeColor=C(255,196,140,alpha);G.lineWidth=2.2*(1-t)+0.6;G.circle(pos.x,pos.y,r);G.stroke();
+    G.strokeColor=C(255,240,214,Math.round(alpha*0.7));G.lineWidth=1.2;G.circle(pos.x,pos.y,r*0.62);G.stroke()
+  }else if("round"===it.kind){
+    alpha=Math.round(220*(1-t*t));w=300*Math.min(1,t*3);q=g(270,102);
+    G.strokeColor=C(220,178,102,alpha);G.lineWidth=2;G.moveTo(q.x-w/2,q.y);G.lineTo(q.x+w/2,q.y);G.stroke()
+  }else{
+    alpha=Math.round(220*(1-t*t));w=496*Math.min(1,t*3);q=g(270,462);
+    G.strokeColor="victory"===it.kind?C(232,184,86,alpha):C(184,64,64,alpha);
+    G.lineWidth=2.5;G.moveTo(q.x-w/2,q.y);G.lineTo(q.x+w/2,q.y);G.stroke()
+  }
+},
+o.drawFeedback=function(){
+  ${UI_SKIN}
+  var G=this.feedbackG,arr=this.fbItems||[],k;
+  if(!G)return;
+  G.clear();
+  for(k=0;k<arr.length;k++)this._drawFeedbackItem(G,arr[k])
+},
+o.updateFeedback=function(dt){
+  ${UI_SKIN}
+  var arr=this.fbItems||[],k,it,done={};
+  for(k=arr.length-1;k>=0;k--){it=arr[k];it.life-=dt;if(it.life<=0){done[it.kind]=!0;arr.splice(k,1)}}
+  if(done.round&&this.roundLabel)this.roundLabel.color=C(112,78,34);
+  if((done.victory||done.defeat)&&this.statusLabel)this.statusLabel.color=C(184,58,58);
+  this.drawFeedback()
+},
+o.clearFeedback=function(){
+  ${UI_SKIN}
+  this.fbItems=[];
+  this.feedbackG&&this.feedbackG.clear();
+  if(this.roundLabel)this.roundLabel.color=C(112,78,34);
+  if(this.statusLabel)this.statusLabel.color=C(184,58,58)
+},
+`;
+
+/** P3.1 战斗反馈增强：幂等定向注入（须在 HOME_SKIN 剥离锚点之前完成） */
+function injectFeedback(out) {
+  const fbSteps = [
+    ['this.buttonLayer=new a("Buttons");',
+     'this.feedbackLayer=new a("BattleFeedback");t.addChild(this.feedbackLayer);this.feedbackLayer.addComponent(n).setContentSize(p,f);this.feedbackG=this.feedbackLayer.addComponent(s);this.fbItems=[];this.buttonLayer=new a("Buttons");',
+     'this.feedbackLayer=new a("BattleFeedback")'],
+    ['n.spawnSkillFx&&n.spawnSkillFx(i,to),',
+     'n.spawnSkillFx&&n.spawnSkillFx(i,to),n.spawnFeedback&&n.spawnFeedback("hurt",to),',
+     'n.spawnFeedback&&n.spawnFeedback("hurt",to)'],
+    ['this.dbPlay("enemy","idle",0),',
+     'this.dbPlay("enemy","idle",0),this.spawnFeedback&&this.spawnFeedback("round"),',
+     'this.spawnFeedback&&this.spawnFeedback("round")'],
+    ['this.clearFx&&this.clearFx(),this.busy=!1,',
+     'this.clearFx&&this.clearFx(),this.clearFeedback&&this.clearFeedback(),this.busy=!1,',
+     'this.clearFeedback&&this.clearFeedback()'],
+    ['this.updateFx&&this.updateFx(t);',
+     'this.updateFx&&this.updateFx(t);this.updateFeedback&&this.updateFeedback(t);',
+     'this.updateFeedback&&this.updateFeedback(t)'],
+    ['this.drawButton(this.buttons.anchor,!0,this.showAnchor?"挂点：开":"挂点：关","","A","anchor")',
+     'this.drawButton(this.buttons.anchor,!0,this.showAnchor?"挂点：开":"挂点：关","","A","anchor");' +
+     'if(b.state!==this.fbLastState){this.fbLastState=b.state;if(b.state===R.VICTORY)this.spawnFeedback&&this.spawnFeedback("victory");else if(b.state===R.DEFEAT)this.spawnFeedback&&this.spawnFeedback("defeat")}',
+     'this.fbLastState'],
+    ['o.spawnSkillFx=function(skill,side){', FEEDBACK_V1 + 'o.spawnSkillFx=function(skill,side){', 'o.spawnFeedback=function'],
+  ];
+  for (const [anchor, replacement, guard] of fbSteps) {
+    if (out.indexOf(guard) >= 0) continue;
+    const at = out.indexOf(anchor);
+    if (at < 0) throw new Error('战斗反馈注入锚点缺失: ' + anchor);
+    out = out.slice(0, at) + replacement + out.slice(at + anchor.length);
+  }
+  return out;
+}
+
 /** P3.3 技能特效独立层：幂等定向注入，HEAD 重放与已打补丁包均适用 */
 function injectFx(out) {
   const fxSteps = [
@@ -458,7 +546,7 @@ function patch(source) {
       }
     }
   }
-  if (source.indexOf(MARK) >= 0) return injectFx(source);
+  if (source.indexOf(MARK) >= 0) return injectFeedback(injectFx(source));
   const anchors = [
     ['o.equip=function(', 'o.cycleWeapon=function(){', EQUIP_ANIM],
     ['o.startStage=function(', 'o.handleAction=function(', START_STAGE_ANIM],
@@ -488,7 +576,7 @@ function patch(source) {
       out = out.slice(0, bwStart) + seg.replace(from, to) + out.slice(bwEnd > 0 ? bwEnd : out.length);
     }
   }
-  return injectFx(out);
+  return injectFeedback(injectFx(out));
 }
 
 if (require.main === module) {

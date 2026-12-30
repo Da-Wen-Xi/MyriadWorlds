@@ -7,17 +7,17 @@
 
 | 项 | 状态 |
 |---|---|
-| 主包体积 | **3347.5 KB / 4096 KB**（3427891 B，`node tools/check_package_size.js`，安全阈值 3896 KB；美术资源零内置） |
+| 主包体积 | **3359.5 KB / 4096 KB**（3440120 B，`node tools/check_package_size.js`，安全阈值 3896 KB；美术资源零内置） |
 | 预览编译 | **3.4 MB**（3,590,044 B），`cli preview` 无 80051 |
 | 人物显示 | hero_050602 骨骼人物真机完整显示；**严格纯云加载**（`bundleHeroes=[]`，公网网关优先 `wx.downloadFile` → 云主路 `cloud://` 兜底 → `USER_DATA_PATH` 缓存），加载中显示 `HeroLoadStatus`，失败显示具体原因并自动重试一次 |
 | 待机动作 | 125 通道持续无缝循环（`playTimes=0` + `playAnimation('idle', 0)`），敌我双角色均挂载成功、无 `socketNode` 报错；**斩妖剑诀拔剑动作已移除，所有动作统一锁定基础 POSE 无限循环** |
 | 战斗界面 | **水墨仙侠 · 上下对峙**（2026-12-29 21:35 定版）：天空/远山/云雾/楼阁/土色地面、第 N 回合标题、红橙 HP + 蓝 MP + buff 图标、米色战报面板、2×3 技能格 + 圆形灵气池 |
 | 首页与启动 | 首页覆盖层（青茅山脚历练地图，`/*WANJIE_HOME_SCREEN_V3*/`）；启动解耦 `/*HOME_BOOT_V5*/`（首页与骨骼先起、云存档 2.5s 超时兜底）；防误触热区仅「战斗」按钮 + 600ms 保护期 |
 | PC 端 | 竖屏 540×960 `SHOW_ALL` 等比居中，窗口可缩放；鼠标左键由平台映射 Touch；首页 Enter/Space 进战斗、Esc 返回首页，战斗页 1/2/3/Q/R/N/A；`wx.onWindowStateChange` 重设分辨率、热区实时重算 |
-| 自测 | `node tests/smoke_test.js` **8/8**；`node tests/battle_ui_test.js` **16/16**；`node tests/hero_loader_test.js` **12/12**（含 Spine 3.8 分支）；`node tools/verify_cocos_align.js` **8/8**（需 `MyriadWorlds_ART`） |
-| 云存储 | `heroes` 桶公开读（`public=true` + RLS `heroes_public_read`），两套三件套 HTTP 200；后台 `downloadFile 合法域名` 已保存 `https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com;` 并真机跑通；`cacheTag=v17` |
+| 自测 | `node tests/smoke_test.js` **8/8**；`node tests/battle_ui_test.js` **18/18**（含三技能特效与战斗反馈）；`node tests/hero_loader_test.js` **12/12**（含 Spine 3.8 分支）；`node tools/verify_cocos_align.js` **8/8**（需完整 Cocos 美术工程） |
+| 云存储 | `heroes` 桶公开读（`public=true` + RLS `heroes_public_read`），两套三件套 HTTP 200；后台 `downloadFile 合法域名` 已保存 `https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com;` 并真机跑通；`cacheTag=v19` |
 | 多角色加载 | **已完成 P0.1 + P3.2**：清单驱动 + 双角色独立资产 + LRU（4 目录 / 24MB）+ 旧 cacheTag 清理；敌我已分设 `pair={"enemy":"hero_0501","player":"wanjie_hero"}`：`hero_0501` 走引擎内置 `cc.sp` Spine 3.8.84 分支，`wanjie_hero` 保持 DragonBones 5.5 |
-| 包体与分包 | 当前主包 3347.5 KB（余量 548.5 KB），**已规划三层拆分**（主包薄引导 + `engine`/`features` 普通分包 + 美术全云），见下方 P1.4；**建议在 P3.1 之前先落 P0.2 + P1.4**，避免战斗优化与特效代码再次推高主包 |
+| 包体与分包 | 当前主包 3359.5 KB（余量 536.5 KB），**已规划三层拆分**（主包薄引导 + `engine`/`features` 普通分包 + 美术全云），见下方 P1.4；**建议在 P3.1 之前先落 P0.2 + P1.4**，避免战斗优化与特效代码再次推高主包 |
 
 ---
 
@@ -51,7 +51,7 @@
 
 | 层 | 内容 | 当前体积 | 目标 |
 |---|---|---|---|
-| 主包 | 薄启动器 `game.js`、首屏/加载提示、分包调度、`assets/main/index.js`、首页/战斗业务补丁、两张背景图、云配置与清单 | 3347.5 KB（含引擎） | 裁剪后 < 2.2 MB，分包后 ≤ 1.0 MB |
+| 主包 | 薄启动器 `game.js`、首屏/加载提示、分包调度、`assets/main/index.js`、首页/战斗业务补丁、两张背景图、云配置与清单 | 3359.5 KB（含引擎） | 裁剪后 < 2.2 MB，分包后 ≤ 1.0 MB |
 | 普通分包 `engine` | `cocos-js/`（2.56 MB）、`web-adapter.js`、`engine-adapter.js`、`first-screen.js`、`application.js` 及原 Cocos 入口 | ~2.56 MB | 在 P0.2 裁剪后再拆，启动由 `wx.loadSubpackage` 驱动 |
 | 普通分包 `features`（按需） | P3 新增的战斗页面增强、技能特效控制器、第二角色切换 UI 等后续玩法代码 | 0 | 随 P3 增长，不占主包 |
 | 云存储 `heroes` / `effects` | 83 套骨骼三件套 + 348 组技能特效 + 后续美术 | 32 MB+ | 主包与分包均零增长 |
@@ -92,7 +92,8 @@
 > 三步各自独立可回滚；每步完成后执行固定验收链：
 > `node tools/rebuild_game_bundle.js` → `node --check assets/main/index.js` → `smoke_test 8/8` + `battle_ui_test` + `hero_loader_test 12/12` + `verify_cocos_align 8/8` → `check_package_size.js`（< 3896 KB）→ `cli preview`（无 80051）→ 模拟器 + 真机/PC 截图复核。
 
-### [ ] 1. 优化战斗页面
+### [ ] 1. 优化战斗页面（反馈质感已落地，真机视觉复核待做）
+- **进度（20:45）**：`tools/patch_battle_ui.js` 的 `FEEDBACK_V1` 增加独立 `BattleFeedback` 图层：开局/下一关金色回合光带 + 回合标题高亮（0.55s）、三技能 `onHit` 受击暖红全屏微闪与双环波纹（0.28s）、胜负战报上沿金/红光带 + 状态字高亮（0.85s），到期自动复原颜色并清屏、`startStage` 兜底 `clearFeedback`；布局坐标、数值、状态机与基础 POSE 均未改动。`tests/battle_ui_test.js` 增至 18/18。剩余项：模拟器/PC/真机截图复核与背景层级留白微调。
 - **目标**：保留「水墨仙侠 · 上下对峙」与 540×960 对齐契约，提升战斗页的视觉层次、信息可读性与反馈质感；**不改数值、伤害结算与回合状态机**。
 - **范围**：
   - 复核背景、敌我骨骼站位、血条/灵气池、战报面板、2×3 技能格的层级与留白，确保不遮挡人物与 `HeroLoadStatus`
@@ -110,7 +111,8 @@
 - **独立作品重导（2026-12-30 14:42 完成，15:26 复校定版）**：新建作品 `10AgHRo2` 已命名为 `hero_0501_白发剑修`（`/api/work/list` 实证），导入 `hero_0501` 无损三件套生成骨架（138 骨 / 79 槽 / idle+pose）。按 Spine 原值修正 10 处约束（ik1=true/ik11=false，arm1=2/0，arm2=-2/0，bodyxy=-100/0，headxy=-100/0）并通过原图校对：`tools/verify_10AgHRo2_report.json` `constraint_diffs=0`，`tools/verify_10AgHRo2_display.png` 与基准图平均像素差 2.5/255，双手与原图一致。
 - **MCP 链接自助获取（15:26 打通）**：`node tools/loongbones_get_mcp_link.js <workId> [outFile] [--keep-ms=900000]` 用无头 Chrome + 网页登录态一步完成「连接服务器 → 重新生成专属链接 → 校验绑定」，自动写入 `~/.workbuddy/mcp.json`；`tools/loongbones_mcp.py` 已从 mcp.json 动态读 URL。当前有效链接 `lbm_3fWk7…`，后续 82 套无需用户转发链接。
 
-### [ ] 3. 加入技能特效
+### [ ] 3. 加入技能特效（程序化第一版已完成，云特效层待接）
+- **进度（16:12）**：`tools/patch_battle_ui.js` 的 `FX_V1` 已落地独立 `SkillFx` 图层，`onHit` 按 `sword`/`spirit`/`attack` 生成金剑气弧、青蓝光环、白银短弧，0.55s 自清、`startStage` 兜底清理；`tests/battle_ui_test.js` 17/17 覆盖三技能映射与生命周期，全程不动骨骼与 POSE。剩余项：把 348 组云特效按 `heroes` 同一套纯云链路接入并替换程序化兜底。
 - **目标**：在保持骨骼「只保留基础 POSE」的前提下，为 3 个技能叠加独立特效层（伤害、飘字、busy、回合流程不动）。
 - **资源**：`MyriadWorlds_ART` 已收录 348 组 `skill/`（来源 `spine特效/`，未入库）；先用程序化 Graphics/粒子做兜底表现，再按人物同一套纯云链路（公网网关 + `USER_DATA_PATH` 缓存 + `manifest` 登记）接入云特效；**特效不进主包**。
 - **接入点**：`tools/patch_battle_ui.js` 的 `playAttack()` / `ACT_METHODS`，在 `onHit` 时机按技能 ID 触发并在回合结束清理，避免特效残留或叠加。
@@ -127,7 +129,7 @@
 | AppID | `wx99070c6c0dac4801` |
 | 云环境 | `myriadworlds-d1gnipk9f3da94280`（ap-shanghai，PG 实例 `postgres-kh0pxg4s`） |
 | 存储桶 | `heroes`（public=true，RLS `heroes_public_read`），对象键 `heroes/<hero_id>/{ske.json,tex.json,tex.png}` |
-| 云端配置 | `tools/hero_cloud_config.json`（`cacheTag` 当前 `v17`，`bundleHeroes=[]` 严格纯云；每次更新云端资源须递增并跑 `node tools/patch_game_loader.js`）。真机须在小程序后台 `downloadFile` 合法域名加入 `https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com;` |
+| 云端配置 | `tools/hero_cloud_config.json`（`cacheTag` 当前 `v19`，`bundleHeroes=[]` 严格纯云；每次更新云端资源须递增并跑 `node tools/patch_game_loader.js`）。真机须在小程序后台 `downloadFile` 合法域名加入 `https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com;` |
 | CLI 授权 | 安装 `@cloudbase/cli` 后运行 `tcb login --flow web`，管理员微信扫码 + 「跳过，以后设置」，再 `tcb env use myriadworlds-d1gnipk9f3da94280` |
 | 未入库文件 | `.runtime-bridge/`（本机快照）、`cloudfunctions/login/node_modules/`、`tools/spine_import/` 中间 PNG/JSON、临时二维码与截图、`.bak` 备份 |
 | 路径自适应 | 工具默认用同级 `../MyriadWorlds_ART`，也可设 `MYRIADWORLDS_ART=<绝对路径>`；Cocos 路径可用 `COCOS_CREATOR_APP` 覆盖。**无 ART 时只跑** `node tests/smoke_test.js && node tests/hero_loader_test.js && node tools/check_package_size.js` |
@@ -143,8 +145,7 @@
 - 提交 `36512aa`：83 个文件、5288 行新增、3.91 MB 树体积；工作区干净。
 - `.gitignore` 已排除本机运行时快照、依赖目录、可再生中间产物与临时截图，避免换终端 clone 拖慢。
 
-## 明日续接（2026-12-30 02:51 · 方向已纠正）
-- **龙骨编辑器已停在 1003 骨架模式**（`workId=D0gnU_Sa` / 骨架 `hero_050602_cle50602`，MCP 已连接）。
-- 下一阶段按「骨架模式逐件驱动图片」做动作，不要再只旋转 `yougebo/youbi/youshou2/wuqi` 四根骨或直接删帧压缩 1002 的 `skill0`。
-- 先用 `tools/study_1003_skeleton.py` 产出的 `tools/hero_packs/1003_skeleton_study.json` 查每片图片 → 所属骨骼 → image/mesh → 本地 transform；在动画模式下逐帧联合驱动右臂链 + 白金大袖/肩甲/飘带对应骨骼与槽位 `update_slot_transform`，必要时补 FFD。
-- 1002 的 `skill0`（38 帧、126 骨/36 槽/4 FFD、金色月牙弧光 f15）仅作参考学习，已清理错误实验动画 `skill0_learn12`。
+## 续接说明（2026-12-30 20:30 更新）
+- **作废**：02:51 写的「1003 骨架模式逐件驱动图片制作拔剑动作」计划已由用户 16:23 定版取代——**永久只保留原始基础 POSE，彻底不要拔剑/挥剑动作**；运行包中的 `sword_draw_45f` 已于 17:40 彻底移除，1002 `skill0` 的压缩实验也已删除。`tools/hero_packs/1003_skeleton_study.json` 仅作为骨架结构资料留存，不再据此制作攻击动画。
+- **下一步顺序**：按 P3 路线推进 1「优化战斗页面」→ 3「云特效层接入」（P3.2 第二个人物已完成）；工程底座方面建议先在具备 Cocos Creator 3.8.8 与完整 `MyriadWorlds_ART` 的终端完成 P0.2 引擎裁剪 + P1.4 分包架构。
+- **开发节奏**：只跑 `node tools/rebuild_game_bundle.js` + 全套回归作为验收门禁；除非用户明确要求，不弹预览二维码、不做真机验证；任务结束执行 `python3 tools/cleanup_tmp_screenshots.py`。

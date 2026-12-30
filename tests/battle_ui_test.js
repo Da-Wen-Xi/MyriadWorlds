@@ -198,6 +198,25 @@ inst.clearFx();
 assert(inst.fxItems.length === 0, 'clearFx 未清空特效');
 ok('3 技能各自触发独立特效并在 0.55s 内自清，骨骼 POSE 不受影响');
 
+// P3.1 战斗反馈增强：受击暖红波纹 / 回合金色光带 / 胜负横光，到期复原、不动布局与 POSE
+assert(inst.feedbackLayer && inst.feedbackLayer.name === 'BattleFeedback', '战斗反馈层未创建');
+assert(inst.fbItems.length === 3 && inst.fbItems.every(f => f.kind === 'hurt'), '三技能 onHit 未触发受击反馈');
+inst.spawnFeedback('round');
+assert(inst.roundLabel.color.r === 248, '回合标题高亮未生效');
+inst.spawnFeedback('victory');
+inst.spawnFeedback('defeat');
+assert(inst.fbItems.length === 6, '回合/胜负反馈未入队');
+inst.updateFeedback(1.0);
+assert(inst.fbItems.length === 0, '反馈到期未清理');
+assert(inst.roundLabel.color.r === 112 && inst.statusLabel.color.r === 184, '反馈到期后文字颜色未复原');
+inst.spawnFeedback('hurt', 'enemy');
+inst.clearFeedback();
+assert(inst.fbItems.length === 0, 'clearFeedback 未清空反馈');
+const bundleText = fs.readFileSync(path.join(ROOT, 'assets', 'main', 'index.js'), 'utf8');
+assert(bundleText.indexOf('this.dbPlay("enemy","idle",0),this.spawnFeedback&&this.spawnFeedback("round")') >= 0, '开局/下一关未触发回合反馈');
+assert(bundleText.indexOf('if(b.state===R.VICTORY)this.spawnFeedback&&this.spawnFeedback("victory")') >= 0, '胜负状态未触发反馈');
+ok('回合切换/受击/胜负视觉反馈就位、到期复原且不触碰角色与布局');
+
 // 首页覆盖层：init 后必须构建并盖在战斗页之上；全局触摸兜底只认「战斗」按钮且有启动保护期
 inst.buildHomeScreen();
 assert(inst.homeRoot && inst.homeRoot.children.length > 60, '首页覆盖层未构建或节点过少');

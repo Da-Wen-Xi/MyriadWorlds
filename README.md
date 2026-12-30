@@ -5,7 +5,7 @@
 - **AppID**：`wx99070c6c0dac4801`
 - **云环境**：`myriadworlds-d1gnipk9f3da94280`（CloudBase PG 模式，ap-shanghai）
 - **远端仓库**：`https://github.com/Da-Wen-Xi/MyriadWorlds.git`（`master`）
-- **项目状态**：P0/P1/P2 已验收，下一步按 `TODO.md` 的 P3 顺序推进「优化战斗页面 → 加入第二个人物模型 → 加入技能特效」
+- **项目状态**：P0/P1/P2 已验收；P3.2 第二个人物（`hero_0501` 走 Spine 3.8 分支）与 P3.3 程序化技能特效第一版已落地，下一步按 `TODO.md` 推进「P3.1 优化战斗页面 → P3.3 云特效接入」，底座侧先补 P0.2 引擎裁剪与 P1.4 分包
 
 ---
 
@@ -38,7 +38,7 @@
 | 云存档 | `player_save` 云数据库 + 本地 `wanjie_changsheng_save_v1` 保底；启动解耦 `/*HOME_BOOT_V5*/`：首页与骨骼先起，云存档 2.5s 超时转离线，不阻断开局 |
 | PC 适配 | `game.json` 竖屏 + `resizable:true` + `displayMode:desktop` + `desktopDeviceOrientation:portrait`；Cocos `540×960 SHOW_ALL` 等比居中；鼠标左键由平台映射 Touch；`wx.onWindowResize` / `wx.onWindowStateChange` 重设分辨率，热区实时重算 |
 
-**验收基线（2026-12-30）**：主包 **3326.7 KB / 4096 KB**（安全阈值 3896 KB）；`cli preview` **3.4 MB**（3,587,524 B）无 80051；`smoke_test 8/8`、`battle_ui_test 16/16`、`hero_loader_test 11/11`、`verify_cocos_align 8/8`。
+**验收基线（2026-12-30 20:45）**：主包 **3359.5 KB / 4096 KB**（安全阈值 3896 KB）；`cli preview` **3.4 MB** 无 80051；`smoke_test 8/8`、`battle_ui_test 18/18`、`hero_loader_test 12/12`、`verify_cocos_align 8/8`（需完整 Cocos 美术工程）。
 
 ---
 
@@ -119,7 +119,7 @@ python3 tools/hero_cloud_pipeline.py upload <hero_id>
 | 普通分包 `features` | 后续新增的战斗增强、技能特效控制器、角色切换 UI 等玩法代码 | 随 P3 增长，不占主包 |
 | 云存储 `heroes` / `effects` | 83 套骨骼人物三件套、348 组技能特效、后续所有美术 | 主包与分包均零增长，可随时热更新 |
 
-微信官方限制（见 `TODO.md` P1.4）：主包 ≤ 4M、单个普通分包不限、独立分包 ≤ 4M、总计 ≤ 30M；`wx.loadSubpackage` 需基础库 2.1.0+，`wx.preDownloadSubpackage` 仅预下载不执行（3.4.9+）。**微信禁止远程下载执行 JS**，所以 `cocos-js/` 只能进分包、不能放云存储；云存储只放美术。当前尚未完成分包改造，主包 3326.7 KB；推荐顺序是先做 P0.2 引擎裁剪（预计降到 ~2.1 MB），再把 `game.js` 改为薄引导层并迁移引擎到 `engine` 分包，同步更新 `tools/import_cocos_to_game.js` 与 `tools/check_package_size.js`。
+微信官方限制（见 `TODO.md` P1.4）：主包 ≤ 4M、单个普通分包不限、独立分包 ≤ 4M、总计 ≤ 30M；`wx.loadSubpackage` 需基础库 2.1.0+，`wx.preDownloadSubpackage` 仅预下载不执行（3.4.9+）。**微信禁止远程下载执行 JS**，所以 `cocos-js/` 只能进分包、不能放云存储；云存储只放美术。当前尚未完成分包改造，主包 3359.5 KB；推荐顺序是先做 P0.2 引擎裁剪（预计降到 ~2.1 MB），再把 `game.js` 改为薄引导层并迁移引擎到 `engine` 分包，同步更新 `tools/import_cocos_to_game.js` 与 `tools/check_package_size.js`。
 
 ---
 
