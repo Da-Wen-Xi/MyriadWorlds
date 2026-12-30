@@ -1,20 +1,22 @@
 # 昆仑道友 · TODOLIST
 
-> 更新于 2026-12-29 20:35（新终端 `/Users/star/Desktop/MyriadWorlds`）· 远端 `https://github.com/Da-Wen-Xi/MyriadWorlds.git` master
-> 换终端后：clone 仓库 → 按下方「环境恢复」配好工具链 → 从 P0 继续。
+> 更新于 2026-12-30 10:52（当前终端 `/Users/mac/Desktop/MyriadWorlds`）· 远端 `https://github.com/Da-Wen-Xi/MyriadWorlds.git` master
+> 换终端后：clone 仓库 → 按下方「环境恢复」配好工具链 → 从「P3 · 战斗表现升级」继续。
 
 ## 当前基线（已验收）
 
 | 项 | 状态 |
 |---|---|
-| 主包体积 | 3316.7 KB / 4096 KB（`node tools/check_package_size.js`，含 Q 版背景图；美术资源零内置） |
-| 预览编译 | 3.4 MB（3,579,714 B），`cli preview` 无 80051 |
-| 人物显示 | hero_050602 骨骼人物完整显示；**严格走云下载**（`wx.cloud.downloadFile` → 公网网关 → 本地缓存），云加载期间隐藏占位方框人并显示「正在加载角色资源…」，失败自动重试一次并显示明确状态提示 |
-| 待机动作 | 125 通道持续无缝循环（`playTimes=0` + `playAnimation('idle', 0)`，引擎态 `isPlaying=true` 跨 2.67s 周期回绕），两个角色均挂载成功、无 `socketNode` 报错 |
-| 战斗界面 | **水墨仙侠 · 上下对峙**（2026-12-29 21:35 定版）：天空/远山/云雾/楼阁/土色地面、第 N 回合标题、红橙 HP + 蓝 MP + buff 图标、米色战报面板、2×3 技能格 + 圆形灵气池；模拟器实拍 + 点击普攻 80→64 验证通过 |
-| 自测 | `node tests/smoke_test.js` 8/8；`node tests/hero_loader_test.js` 10/10；`node tests/battle_ui_test.js` 8/8；`node tools/verify_cocos_align.js` 8/8（需 `MyriadWorlds_ART`） |
-| 云存储 | `heroes` 桶公开读，三件套 HTTP 200；云 `downloadFile` → 公网网关 → 串行下载 + `readFileSync/writeFileSync` 落盘；`bundleHeroes=[]` 严格不内置美术 |
-| 多角色加载 | **已完成 P0.1**：清单驱动 + 双角色独立资产 + LRU（4 目录 / 24MB）+ 旧 cacheTag 清理 |
+| 主包体积 | **3326.7 KB / 4096 KB**（3406511 B，`node tools/check_package_size.js`，安全阈值 3896 KB；美术资源零内置） |
+| 预览编译 | **3.4 MB**（3,587,524 B），`cli preview` 无 80051 |
+| 人物显示 | hero_050602 骨骼人物真机完整显示；**严格纯云加载**（`bundleHeroes=[]`，公网网关优先 `wx.downloadFile` → 云主路 `cloud://` 兜底 → `USER_DATA_PATH` 缓存），加载中显示 `HeroLoadStatus`，失败显示具体原因并自动重试一次 |
+| 待机动作 | 125 通道持续无缝循环（`playTimes=0` + `playAnimation('idle', 0)`），敌我双角色均挂载成功、无 `socketNode` 报错；**斩妖剑诀拔剑动作已移除，所有动作统一锁定基础 POSE 无限循环** |
+| 战斗界面 | **水墨仙侠 · 上下对峙**（2026-12-29 21:35 定版）：天空/远山/云雾/楼阁/土色地面、第 N 回合标题、红橙 HP + 蓝 MP + buff 图标、米色战报面板、2×3 技能格 + 圆形灵气池 |
+| 首页与启动 | 首页覆盖层（青茅山脚历练地图，`/*WANJIE_HOME_SCREEN_V3*/`）；启动解耦 `/*HOME_BOOT_V5*/`（首页与骨骼先起、云存档 2.5s 超时兜底）；防误触热区仅「战斗」按钮 + 600ms 保护期 |
+| PC 端 | 竖屏 540×960 `SHOW_ALL` 等比居中，窗口可缩放；鼠标左键由平台映射 Touch；首页 Enter/Space 进战斗、Esc 返回首页，战斗页 1/2/3/Q/R/N/A；`wx.onWindowStateChange` 重设分辨率、热区实时重算 |
+| 自测 | `node tests/smoke_test.js` **8/8**；`node tests/battle_ui_test.js` **16/16**；`node tests/hero_loader_test.js` **11/11**；`node tools/verify_cocos_align.js` **8/8**（需 `MyriadWorlds_ART`） |
+| 云存储 | `heroes` 桶公开读（`public=true` + RLS `heroes_public_read`），三件套 HTTP 200；后台 `downloadFile 合法域名` 已保存 `https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com;` 并真机跑通；`cacheTag=v16` |
+| 多角色加载 | **已完成 P0.1**：清单驱动 + 双角色独立资产 + LRU（4 目录 / 24MB）+ 旧 cacheTag 清理（当前敌我仍共用 `wanjie_hero`） |
 
 ---
 
@@ -45,7 +47,7 @@
 - **红线**：微信小游戏禁止从远程服务器下载并执行 JS 脚本；`cocos-js/` 不可通过云存储动态加载。合规做法是 `game.json` 配 `subpackages` + `wx.loadSubpackage()`，由微信官方 CDN 下发；云存储只放美术资源。
 - 目标：把 `cocos-js/` 2.56 MB 挪入分包，主包仅留启动器与逻辑；总包仍远低于 20 MB 上限。
 
-### [ ] 5. 小程序后台配置 downloadFile 合法域名（真机唯一剩余阻断）
+### [x] 5. 小程序后台配置 downloadFile 合法域名（2026-12-30 真机已跑通）
 - 加入 `https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com;`（**必须带 `https://` 协议头，不带路径，多条用英文分号 `;` 分隔**；只填纯域名会报「该域名协议头非法」）。
 - **必须填在「downloadFile 合法域名」栏**，不是 request / uploadFile；填完需管理员扫码确认保存，并回开发者工具重新点「预览」生成新码（复用旧码无效）。`urlCheck:false` 只对模拟器生效，真机严格校验。
 - 真机两路实测结论（2026-12-30）：PG 模式桶 `heroes` 的 `cloud://` fileID 在真机 `wx.cloud.downloadFile` 报 `-403003 internal server error: empty download url`（模拟器兼容）；故客户端已改为**公网网关优先 `[1,0]`**，云主路仅兜底。网关三件套 HTTP 200、桶 `public=true`、`heroes_public_read` SELECT TO public 齐全、OPA 无自定义策略。
@@ -72,6 +74,37 @@
 
 ---
 
+## P3 · 战斗表现升级（2026-12-30 用户定序，严格按 1 → 2 → 3 推进）
+
+> 三步各自独立可回滚；每步完成后执行固定验收链：
+> `node tools/rebuild_game_bundle.js` → `node --check assets/main/index.js` → `smoke_test 8/8` + `battle_ui_test` + `hero_loader_test 11/11` + `verify_cocos_align 8/8` → `check_package_size.js`（< 3896 KB）→ `cli preview`（无 80051）→ 模拟器 + 真机/PC 截图复核。
+
+### [ ] 1. 优化战斗页面
+- **目标**：保留「水墨仙侠 · 上下对峙」与 540×960 对齐契约，提升战斗页的视觉层次、信息可读性与反馈质感；**不改数值、伤害结算与回合状态机**。
+- **范围**：
+  - 复核背景、敌我骨骼站位、血条/灵气池、战报面板、2×3 技能格的层级与留白，确保不遮挡人物与 `HeroLoadStatus`
+  - 强化回合切换、受击、胜负的视觉反馈（高亮/飘字/战报动效），保持基础 POSE 约定不变
+  - 复核首页 ↔ 战斗页切换过渡与 PC 缩放/全屏下的可读性
+- **真源与改动点**：`js/config/layout.js`（`uiSkin`）、`tools/patch_battle_ui.js`、`tools/patch_home_screen.js`；Cocos 场景侧 `MyriadWorlds_ART` 同步对齐。
+- **验收**：`battle_ui_test` 全绿（含 7 按钮坐标与布局真源一致），`verify_cocos_align 8/8`，主包 < 3896 KB，模拟器 + PC 端截图对比确认无错位、无遮挡。
+
+### [ ] 2. 加入第二个人物模型
+- **目标**：敌我不再共用 `wanjie_hero`，第二套骨骼人物独立上云、独立缓存与渲染，实现双角色对峙。
+- **步骤**：
+  1. 从桌面 `D004-古风仙侠角色立绘SPINE动画83套` 选定第二个角色，确认与 `hero_050602` 视觉对位、骨骼 `HandSocket` 挂点兼容（**按原图像素级旋正重排，不重画**）
+  2. 走既有纯云链：`tools/spine_import/build_unrotated_atlas.py` → `tools/build_dragonbones_hero_assets.py` → `tools/enhance_idle_loop.py` → `python3 tools/hero_cloud_pipeline.py pack <ske> <atlas> <png> <hero_id>` → `upload <hero_id>`（上传后公网网关 HTTP 200 校验）
+  3. 在 `tools/hero_packs/manifest.json` 与 `tools/hero_cloud_config.json` 登记新 `hero_id`，`heroes` 增列；递增 `cacheTag` 并 `node tools/patch_game_loader.js`
+  4. 在 `tools/hero_packs/manifest.json` 增 `pair:{"enemy":"<hero_id>","player":"wanjie_hero"}`（`heroPair()` 优先读 `wanjie_hero_pair`，再读清单 `pair`，运行时可用 `switchPair(enemy, player)` 切换并持久化）
+- **验收**：`tests/hero_loader_test.js` 覆盖两个不同 `hero_id` 并行加载、纹理不串、LRU 淘汰；真机/PC 同屏显示两个不同角色、无 `socketNode` 报错、主包体积零增长。
+
+### [ ] 3. 加入技能特效
+- **目标**：在保持骨骼「只保留基础 POSE」的前提下，为 3 个技能叠加独立特效层（伤害、飘字、busy、回合流程不动）。
+- **资源**：`MyriadWorlds_ART` 已收录 348 组 `skill/`（来源 `spine特效/`，未入库）；先用程序化 Graphics/粒子做兜底表现，再按人物同一套纯云链路（公网网关 + `USER_DATA_PATH` 缓存 + `manifest` 登记）接入云特效；**特效不进主包**。
+- **接入点**：`tools/patch_battle_ui.js` 的 `playAttack()` / `ACT_METHODS`，在 `onHit` 时机按技能 ID 触发并在回合结束清理，避免特效残留或叠加。
+- **验收**：`tests/battle_ui_test.js` 增加「3 技能各自触发对应特效、结束后清理完毕」回归；模拟器 + 真机逐技能实测，特效不遮挡战报与按钮、不拖慢回合流转、主包 < 3896 KB。
+
+---
+
 ## 换终端环境恢复
 
 | 项 | 值 |
@@ -86,7 +119,7 @@
 | 未入库文件 | `.runtime-bridge/`（本机快照）、`cloudfunctions/login/node_modules/`、`tools/spine_import/` 中间 PNG/JSON、临时二维码与截图、`.bak` 备份 |
 | 路径自适应 | 工具默认用同级 `../MyriadWorlds_ART`，也可设 `MYRIADWORLDS_ART=<绝对路径>`；Cocos 路径可用 `COCOS_CREATOR_APP` 覆盖。**无 ART 时只跑** `node tests/smoke_test.js && node tests/hero_loader_test.js && node tools/check_package_size.js` |
 
-### 本机（`/Users/star`）缺失项，需补齐才能继续 P0.2 / P1.6
+### 旧终端（`/Users/star`）缺失项记录（当前 `/Users/mac` 已具备 ART、Cocos Creator、CLI 登录态，无需重复补齐）
 - `MyriadWorlds_ART` 与 Cocos Creator 3.8.8 未拷贝/安装 → P0.2 引擎裁剪、Cocos 重建、`verify_cocos_align.js` 均暂不可用。
 - `@cloudbase/cli` 3.11.0 已安装、`tcb login --flow web` 成功、`tcb env use myriadworlds-d1gnipk9f3da94280` 已设默认环境，并已写入 `cloudbase` stdio MCP；但当前 CLI 登录账号与旧环境所属账号不同（`DescribeEnvs user not exist`），CLI 侧列环境/存储不可用，需环境级 API Key 才能 CLI 管理 → P1.6 83 套立绘上云需该 Key 或旧终端凭证。小程序端 `wx.cloud` 走 `DYNAMIC_CURRENT_ENV` 正常，公网三件套 HTTP 200。
 - 龙骨 MCP：✅ 已写入 `~/.workbuddy/mcp.json`（用户 20:53 提供专属链接，握手通过、`loongbones-mcp` 94 工具可见）；需在连接器管理页右上角「自定义连接器」点「信任」后在当前会话生效。
