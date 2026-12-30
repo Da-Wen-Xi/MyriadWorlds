@@ -108,6 +108,21 @@ python3 tools/hero_cloud_pipeline.py upload <hero_id>
 
 ---
 
+## 包体与分包架构
+
+项目会持续变大（第二人物、技能特效、更多玩法），按**三层结构**控制体积，避免反复撞 4MB 上限：
+
+| 层 | 内容 | 规则 |
+|---|---|---|
+| 主包 | 薄启动器、首屏/加载提示、分包调度、首页与战斗业务脚本、两张背景图、云配置与清单 | ≤ 4 MB（本项目安全阈值 3896 KB）；裁剪 + 分包后目标 ≤ 1.0 MB |
+| 普通分包 `engine` | `cocos-js/`、`web-adapter.js` 等 Cocos 引擎运行文件 | 单个普通分包不限大小，由 `wx.loadSubpackage({name:'engine'})` 按需加载；总包（主包+所有分包）≤ 30 MB |
+| 普通分包 `features` | 后续新增的战斗增强、技能特效控制器、角色切换 UI 等玩法代码 | 随 P3 增长，不占主包 |
+| 云存储 `heroes` / `effects` | 83 套骨骼人物三件套、348 组技能特效、后续所有美术 | 主包与分包均零增长，可随时热更新 |
+
+微信官方限制（见 `TODO.md` P1.4）：主包 ≤ 4M、单个普通分包不限、独立分包 ≤ 4M、总计 ≤ 30M；`wx.loadSubpackage` 需基础库 2.1.0+，`wx.preDownloadSubpackage` 仅预下载不执行（3.4.9+）。**微信禁止远程下载执行 JS**，所以 `cocos-js/` 只能进分包、不能放云存储；云存储只放美术。当前尚未完成分包改造，主包 3326.7 KB；推荐顺序是先做 P0.2 引擎裁剪（预计降到 ~2.1 MB），再把 `game.js` 改为薄引导层并迁移引擎到 `engine` 分包，同步更新 `tools/import_cocos_to_game.js` 与 `tools/check_package_size.js`。
+
+---
+
 ## 关键约定与排错铁律
 
 1. **补丁语法**：`assets/main/index.js` 内 `o.xxx=function(){...},o.yyy=...` 是逗号表达式且末尾 `return t` 返回类；注入多方法必须以 `},` 分隔，用 `};` 会黑屏且无日志。
@@ -116,7 +131,7 @@ python3 tools/hero_cloud_pipeline.py upload <hero_id>
 4. **PG 桶无传统 `cloud://` fileID**：真机 `wx.cloud.downloadFile` 报 `-403003 empty download url`（模拟器兼容掩盖差异），因此客户端公网网关优先；后台「云开发免配域名」只适用传统模式。
 5. **域名格式与客户端缓存**：合法域名必须带 `https://` 协议头（纯域名报「该域名协议头非法」）；后台保存后真机仍报「合法域名未配置」时，删掉小程序开发版记录清缓存并重新预览出码，勿复用旧码。
 6. **PC 输入去重**：平台已把鼠标左键映射为 Touch，禁止再重复绑定 `wx.onMouseDown/Up` 左键，否则一次点击执行两次；首页坐标热区必须在每次回调里实时 `wx.getWindowInfo()` 重算，不可构建时缓存缩放值。
-7. **主包红线**：美术资源与后续特效一律上云，主包安全阈值 3896 KB；微信禁止远程下载执行 JS，`cocos-js/` 不可放云存储动态加载，如需拆包用 `game.json` 的 `subpackages`。
+7. **主包红线与分包**：美术与特效一律上云，主包安全阈值 3896 KB；微信禁止远程下载执行 JS，`cocos-js/` 不可放云存储动态加载，只能经 `game.json` 的 `subpackages` 由微信官方 CDN 下发；分包改造后 `tools/check_package_size.js` 须分别校验主包（≤ 4M）与总包（≤ 30M）。
 
 ---
 

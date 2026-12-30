@@ -17,6 +17,7 @@
 | 自测 | `node tests/smoke_test.js` **8/8**；`node tests/battle_ui_test.js` **16/16**；`node tests/hero_loader_test.js` **11/11**；`node tools/verify_cocos_align.js` **8/8**（需 `MyriadWorlds_ART`） |
 | 云存储 | `heroes` 桶公开读（`public=true` + RLS `heroes_public_read`），三件套 HTTP 200；后台 `downloadFile 合法域名` 已保存 `https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com;` 并真机跑通；`cacheTag=v16` |
 | 多角色加载 | **已完成 P0.1**：清单驱动 + 双角色独立资产 + LRU（4 目录 / 24MB）+ 旧 cacheTag 清理（当前敌我仍共用 `wanjie_hero`） |
+| 包体与分包 | 当前主包 3326.7 KB（余量 569.3 KB），**已规划三层拆分**（主包薄引导 + `engine`/`features` 普通分包 + 美术全云），见下方 P1.4；**建议在 P3.1 之前先落 P0.2 + P1.4**，避免战斗优化与特效代码再次推高主包 |
 
 ---
 
@@ -43,9 +44,20 @@
 
 ## P1 · 包体与平台合规
 
-### [ ] 4. 依赖分包（仅在引擎裁剪后仍需要时做）
-- **红线**：微信小游戏禁止从远程服务器下载并执行 JS 脚本；`cocos-js/` 不可通过云存储动态加载。合规做法是 `game.json` 配 `subpackages` + `wx.loadSubpackage()`，由微信官方 CDN 下发；云存储只放美术资源。
-- 目标：把 `cocos-js/` 2.56 MB 挪入分包，主包仅留启动器与逻辑；总包仍远低于 20 MB 上限。
+### [ ] 4. 分包架构（2026-12-30 定规划，项目变大前先落底座）
+- **官方限制（微信《分包加载》）**：主包 ≤ 4M；单个普通分包不限大小；单个独立分包 ≤ 4M；主包 + 所有分包总计 ≤ 30M。基础库 2.1.0+（微信 6.6.7+）支持 `subpackages` + `wx.loadSubpackage()`；`wx.preDownloadSubpackage()` 仅下载不执行（基础库 3.4.9+）；`parallelPreloadSubpackages` 支持并行预下载；老客户端由后台编译整包兼容，基础库 <2.1.0 用 `require` 触发入口。
+- **红线**：微信禁止从远程服务器下载并执行 JS，`cocos-js/` 不可放云存储动态加载；合规路径是 `game.json` 配 `subpackages`，由微信官方 CDN 下发；**云存储只放美术资源**（83 套人物 + 348 组技能特效，永不进代码包/分包）。
+- **三层拆分定版**：
+
+| 层 | 内容 | 当前体积 | 目标 |
+|---|---|---|---|
+| 主包 | 薄启动器 `game.js`、首屏/加载提示、分包调度、`assets/main/index.js`、首页/战斗业务补丁、两张背景图、云配置与清单 | 3326.7 KB（含引擎） | 裁剪后 < 2.2 MB，分包后 ≤ 1.0 MB |
+| 普通分包 `engine` | `cocos-js/`（2.56 MB）、`web-adapter.js`、`engine-adapter.js`、`first-screen.js`、`application.js` 及原 Cocos 入口 | ~2.56 MB | 在 P0.2 裁剪后再拆，启动由 `wx.loadSubpackage` 驱动 |
+| 普通分包 `features`（按需） | P3 新增的战斗页面增强、技能特效控制器、第二角色切换 UI 等后续玩法代码 | 0 | 随 P3 增长，不占主包 |
+| 云存储 `heroes` / `effects` | 83 套骨骼三件套 + 348 组技能特效 + 后续美术 | 32 MB+ | 主包与分包均零增长 |
+
+- **实施顺序**：先 P0.2 引擎裁剪（低风险，预计主包 ~2.1 MB）→ 再改 `game.js` 为薄引导层（先 `wx.loadSubpackage({name:'engine'})` 再执行分包内原 Cocos 入口，分包内保持 `./web-adapter.js`、`./cocos-js/` 相对路径不变）→ 分包落地后把 `tools/import_cocos_to_game.js` 改为导入 `engine/` 目录，并让 `tools/check_package_size.js` 分别统计主包与分包（主包 ≤ 4M、总计 ≤ 30M）、`tools/verify_cocos_align.js` 同步路径校验。
+- **风险与验收**：`game.js` 是 Cocos 混淆启动器（`RB_POLICY_1`），不可手改内部，只能整体平移入分包并保留相对路径；须实测 `engine` 分包内相对路径能否正确访问主包 `assets/`。每步改完跑 `cli preview` 无 80051、模拟器与真机骨骼加载/首页/战斗全通；微信 6.6.7 以下开发版/体验版无法打开分包（正式版不受影响），可选后台屏蔽基础库 < 2.1.0。
 
 ### [x] 5. 小程序后台配置 downloadFile 合法域名（2026-12-30 真机已跑通）
 - 加入 `https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com;`（**必须带 `https://` 协议头，不带路径，多条用英文分号 `;` 分隔**；只填纯域名会报「该域名协议头非法」）。
@@ -76,6 +88,7 @@
 
 ## P3 · 战斗表现升级（2026-12-30 用户定序，严格按 1 → 2 → 3 推进）
 
+> 工程底座：项目会持续变大，建议在 P3.1 之前先落 P0.2（引擎裁剪）与 P1.4（分包架构），把主包余量腾出来；P3 三步本身仍严格按 1 → 2 → 3 推进，玩法内容代码放 `features` 分包或走云。
 > 三步各自独立可回滚；每步完成后执行固定验收链：
 > `node tools/rebuild_game_bundle.js` → `node --check assets/main/index.js` → `smoke_test 8/8` + `battle_ui_test` + `hero_loader_test 11/11` + `verify_cocos_align 8/8` → `check_package_size.js`（< 3896 KB）→ `cli preview`（无 80051）→ 模拟器 + 真机/PC 截图复核。
 
