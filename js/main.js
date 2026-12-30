@@ -1,4 +1,4 @@
-// 《万界长生》DEMO 主入口：微信小游戏平台接入（Canvas / 触摸 / PC 键鼠 / 微信云开发 / 主循环）
+// 《昆仑道友》DEMO 主入口：微信小游戏平台接入（Canvas / 触摸 / PC 键鼠 / 微信云开发 / 主循环）
 const config = require('./config/battle_config.js');
 const { Renderer } = require('./render/renderer.js');
 const { CloudSave } = require('./core/cloud_save.js');

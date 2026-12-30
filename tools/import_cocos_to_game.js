@@ -92,7 +92,7 @@ function main() {
     const idx = k.indexOf(':');
     return { type: k.slice(0, idx), value: k.slice(idx + 1) };
   });
-  cfg.description = '《万界长生》微信小游戏工程 · Cocos Creator 3.8 + DragonBones 美术资源 / 原生逻辑配置真源';
+  cfg.description = '《昆仑道友》微信小游戏工程 · Cocos Creator 3.8 + DragonBones 美术资源 / 原生逻辑配置真源';
   fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n');
 
   console.log(`IMPORT OK  ${BUILD_ROOT} -> ${GAME_ROOT}`);

@@ -163,7 +163,7 @@ const buildConfig = {
   buildPath: path.join(DST, 'build/wechatgame'),
   startScene: sceneUuid,
   md5Cache: false,
-  name: '万界长生',
+  name: '昆仑道友',
   packages: {
     wechatgame: {
       appid: 'wx99070c6c0dac4801',

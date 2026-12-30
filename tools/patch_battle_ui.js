@@ -1,4 +1,4 @@
-// 《万界长生》战斗界面「水墨仙侠 · 上下对峙」皮肤补丁
+// 《昆仑道友》战斗界面「水墨仙侠 · 上下对峙」皮肤补丁
 // 目标：assets/main/index.js 中的 BattleWorld.ts 编译产物（微信小游戏真源运行包）
 // 设计：540x960 竖屏，敌人在上、我方在下；保留全部战斗逻辑、骨骼人物与按钮命中映射。
 // 用法：node tools/patch_battle_ui.js        （就地幂等补丁）
@@ -98,7 +98,7 @@ o.buildUI=function(){
   this.roundLabel.outlineWidth=2;this.roundLabel.outlineColor=C(250,246,234);
   this.roundSub=S(round,"RoundSub","晴天回合 · 请选择行动",12,C(74,68,58),"center",p/2,UI.roundSubY).label;
   this.roundSub.outlineWidth=1;this.roundSub.outlineColor=C(250,246,234);
-  S(round,"Brand","万界长生",12,C(70,68,60),"left",18,18,!0);
+  S(round,"Brand","昆仑道友",12,C(70,68,60),"left",18,18,!0);
   this.headerStage=S(round,"Stage","",11,C(70,68,60),"right",p-18,16).label;
   this.headerCloud=S(round,"Cloud","云开发：未连接",9,C(116,110,98),"right",p-18,30).label;
   this.roleLayer=new a("Roles");t.addChild(this.roleLayer);

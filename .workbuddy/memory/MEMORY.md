@@ -1,6 +1,6 @@
-# 万界长生 · 项目约定
+# 昆仑道友 · 项目约定
 
-- 名称：《万界长生》（2026-12-29 定名，取代交接文档中的暂定名《牛马西游》）。
+- 名称：《昆仑道友》（2026-12-30 用户定名，取代《万界长生》）。对外显示、工程名、配置标题一律用「昆仑道友」；内部资源/存档/接口标识 `wanjie_hero`、`wanjie_changsheng_save_v1`、`GameGlobal.wanjieHeroLoader` 等保持不变，避免云端路径与旧存档失效。
 - 目标平台：微信小游戏（手机 + PC/Mac 微信客户端），**竖屏 540×960（9:16）**，上下对峙（敌人在上、我方在下），PC 等比居中留黑、可拉伸窗口。
 - 战斗视觉（2026-12-29 21:35 用户定版，取代原「黑底白字」约定）：水墨仙侠淡彩、参考图同款布局改竖屏上下格式——淡青天空/三层远山/云雾/楼阁/土色地面、居中「第 N 回合」金棕标题、红橙 HP + 蓝 MP + 5 色 buff 图标、米色战报面板（看墙/结果 + 红字日志）、底部 2×3 技能格 + 圆形灵气池。真源 `js/config/layout.js` 的 `uiSkin`；Cocos 运行包由 `node tools/rebuild_game_bundle.js` 一键重放 loader + `tools/patch_battle_ui.js`；原生 Canvas 由 `js/render/renderer.js` 同步。
 - **Cocos 压缩包补丁铁律**：`assets/main/index.js` 内 `o.xxx=function(){...},o.yyy=...` 是逗号表达式且末尾 `return t` 返回类；注入多方法时必须以 `},` 分隔（不可用 `};`），否则黑屏且无日志。回归用 `node tests/battle_ui_test.js`。

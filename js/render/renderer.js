@@ -139,7 +139,7 @@ class Renderer {
     ctx.textAlign = 'left';
     ctx.font = 'bold 12px sans-serif';
     ctx.fillStyle = C.ink;
-    ctx.fillText('万界长生', 18, 22);
+    ctx.fillText('昆仑道友', 18, 22);
     ctx.textAlign = 'right';
     ctx.font = '11px sans-serif';
     ctx.fillText(state.battle.stage ? state.battle.stage.name + '  R' + state.battle.round : '', W - 18, 20);
