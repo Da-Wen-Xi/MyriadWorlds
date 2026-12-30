@@ -764,14 +764,19 @@ function hcLoad(hero){
     .then(function(meta){
       var SK=F.readFileSync(meta.paths[0],"utf8"),AK=F.readFileSync(meta.paths[1],"utf8");
       return new Promise(function(R,J){
-        var im=wx.createImage();
+        var im=wx.createImage(),done=!1,step=0;
+        var dest=meta.paths[2],def=HC_MAN.heroes&&HC_MAN.heroes[heroId];
+        var pngUrl=(def&&def.urlBase?def.urlBase:HC_CFG.publicRoot+heroId+"/")+"tex.png";
+        function fail(err){if(!done){done=!0;J(err)}}
         im.onload=function(){
+          if(done)return;
+          done=!0;
           // 沿用已验收的 resources.load 实例化路径，避免微信端紧凑反序列化 field 为空
           var d="dragonbones/wanjie_hero";
           n.load(d+"/wanjie_hero_ske",t.DragonBonesAsset,function(err0,ske0){
-            if(err0||!ske0)return J(err0||new Error("ske load failed"));
+            if(err0||!ske0)return fail(err0||new Error("ske load failed"));
             n.load(d+"/wanjie_hero_tex",t.DragonBonesAtlasAsset,function(err1,atlas0){
-              if(err1||!atlas0)return J(err1||new Error("atlas load failed"));
+              if(err1||!atlas0)return fail(err1||new Error("atlas load failed"));
               try{
                 var ske=hcClone(ske0),atlas=hcClone(atlas0);
                 // 与 Q 版背景一致：新建 Texture2D/ImageAsset，避免复用 Cocos 反序列化模板纹理导致 GPU 侧无图
@@ -788,12 +793,30 @@ function hcLoad(hero){
                 var subs=(atlas._atlasJsonData.SubTexture||[]).length;
                 console.log("[DB-CLOUD]",heroId,SK.length,subs,im.width,im.height,meta.hit?"cache":"download",meta.source);
                 R({ske:ske,atlas:atlas,armatureName:heroId,heroId:heroId,cacheHit:meta.hit});
-              }catch(err){J(err)}
+              }catch(err){fail(err)}
             })
           })
         };
-        im.onerror=J;
-        im.src=meta.paths[2];
+        // 真机 wx.createImage().src 对 wx.env.USER_DATA_PATH(wxfile://usr) 支持不稳定：
+        // 依次降级 wx.downloadFile 临时路径 -> base64 data URI，避免真机只剩占位方框人
+        im.onerror=function(err){
+          console.warn("[DB-IMG-RETRY]",heroId,step,err&&(err.errMsg||err.message||err));
+          if(step===0){
+            step=1;
+            wx.downloadFile({url:pngUrl,success:function(r){im.src=r.tempFilePath},fail:fail});
+            return
+          }
+          if(step===1&&wx.arrayBufferToBase64){
+            step=2;
+            try{
+              var b=F.readFileSync(dest),ab=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+              im.src="data:image/png;base64,"+wx.arrayBufferToBase64(ab)
+            }catch(e){fail(e)}
+            return
+          }
+          fail(new Error("tex.png image load failed: "+(err&&(err.errMsg||err.message||err))))
+        };
+        im.src=dest;
       })
     })
 }
