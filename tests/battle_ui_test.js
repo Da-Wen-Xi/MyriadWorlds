@@ -21,7 +21,7 @@ class Node {
   addComponent(c) { const o = new c(); this.components.push(o); return o; }
   getComponent(c) { return this.components.find(x => x instanceof c); }
   setPosition(x, y) { this.position = { x, y }; }
-  setScale() {} setSiblingIndex() {} on() {} off() {}
+  setScale() {} setSiblingIndex() {} on() {} off() {} destroy() { this.destroyed = true; }
 }
 Node.EventType = { TOUCH_END: 1 };
 class UITransform { setContentSize(w, h) { this.w = w; this.h = h; } setAnchorPoint() {} }
@@ -80,9 +80,17 @@ const sandbox = {
     getFileSystemManager: () => ({ readdirSync: () => [], readFileSync: () => '{}' }),
     createImage() {
       const im = { width: 540, height: 960 };
-      Object.defineProperty(im, 'src', { set(v) { assert(v === 'assets/battle_bg.jpg', '背景路径异常: ' + v); setTimeout(() => im.onload && im.onload(), 0); } });
+      Object.defineProperty(im, 'src', {
+        set(v) {
+          assert(v === 'assets/battle_bg.jpg' || v === 'assets/home_bg.jpg', '背景路径异常: ' + v);
+          setTimeout(() => im.onload && im.onload(), 0);
+        },
+      });
       return im;
     },
+    onTouchEnd(fn) { sandbox.__homeTouchHandler = fn; },
+    offTouchEnd() { sandbox.__homeTouchHandler = null; },
+    getWindowInfo: () => ({ windowWidth: L.W, windowHeight: L.H }),
   },
   __modules: {}, GameGlobal: null,
 };
@@ -169,6 +177,22 @@ assert(animLog.player[0][0] === 'sword_draw_45f' && animLog.player[0][1] === 1, 
 assert(animLog.player.slice(1).every(x => x[0] === 'idle' && x[1] === 0), '非剑诀动作未保持原始 idle 站姿');
 assert(animLog.enemy.every(x => x[0] === 'idle' && x[1] === 0), '敌方受击/普攻未保持原始 idle 站姿');
 ok('斩妖剑诀触发右臂拔剑动画，其余动作保持原始 idle 站姿');
+
+// 首页覆盖层：init 后必须构建并盖在战斗页之上；全局触摸兜底只认「战斗」按钮且有启动保护期
+inst.buildHomeScreen();
+assert(inst.homeRoot && inst.homeRoot.children.length > 60, '首页覆盖层未构建或节点过少');
+assert(typeof inst.__homeTouch === 'function', '首页 wx.onTouchEnd 兜底未注册');
+ok('首页覆盖层构建成功（' + inst.homeRoot.children.length + ' 个节点，含触摸兜底）');
+const tap = (x, y) => sandbox.__homeTouchHandler && sandbox.__homeTouchHandler({ changedTouches: [{ clientX: x, clientY: y }] });
+tap(468, 814); // 刚进游戏时的残留抬手
+assert(inst.homeRoot !== null, '启动保护期内点击「战斗」不应跳转');
+inst.__homeReadyAt = 0;
+tap(278, 488); // 地图中央「行」节点，历史上曾误触发跳战斗
+assert(inst.homeRoot !== null, '点击地图中央不应误跳战斗页');
+ok('启动保护期生效，地图中央点击不再误跳战斗');
+tap(468, 814);
+assert(inst.homeRoot === null && inst.__homeTouch === null && sandbox.__homeTouchHandler === null, '点击「战斗」后首页未销毁或监听未解绑');
+ok('仅点击「战斗」按钮进入战斗并解绑全局触摸监听');
 
 setTimeout(() => {
   assert(inst.qBgSprite.spriteFrame && inst.qBgSprite.spriteFrame.texture, 'Q 版背景贴图未成功设置 SpriteFrame');

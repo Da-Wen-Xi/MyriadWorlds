@@ -11,7 +11,7 @@ const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
 const MAIN_JS = path.join(ROOT, 'assets', 'main', 'index.js');
-const MARK = '/*WANJIE_HOME_SCREEN_V1*/';
+const MARK = '/*WANJIE_HOME_SCREEN_V2*/';
 
 const HOME_SKIN = MARK + `
 o.buildHomeScreen=function(){
@@ -142,17 +142,20 @@ function H_dash(parent,x1,y1,x2,y2,col){
   var btn=H_pill(root,468,814,92,32,H_C(226,126,72),H_C(158,78,38));
   H_label(root,"战斗",468,814,15,WHITE,!0,"center");
   btn.on("touchend",(function(H){return function(e){e.stopPropagation(),H.enterBattle()}})(this));
-  // 微信原生 touch 兜底：Cocos 覆盖层节点命中在当前运行包中未派发，直接按设计坐标判定「战斗」按钮与「行」标记
+  // 微信原生 touch 兜底：Cocos 覆盖层节点命中在当前运行包中未派发，仅按「战斗」按钮设计坐标判定。
+  // 严禁把地图「行」节点等大面积中央区域纳入全局兜底，否则进入游戏时的残留触摸会直接跳进战斗页；
+  // 并加 600ms 启动保护期，避开打开小程序/授权弹窗的抬手事件。
   (function(H){
     var wi=wx.getWindowInfo?wx.getWindowInfo():wx.getSystemInfoSync();
     var sc=Math.min(wi.windowWidth/p,wi.windowHeight/f);
     var ox=(wi.windowWidth-p*sc)/2,oy=(wi.windowHeight-f*sc)/2;
+    H.__homeReadyAt=Date.now()+600;
     H.__homeTouch=function(e){
+      if(!H.homeRoot||Date.now()<H.__homeReadyAt)return;
       var t=e&&e.changedTouches&&e.changedTouches[0];if(!t)return;
       var dx=(t.clientX-ox)/sc,dy=(t.clientY-oy)/sc;
-      console.log("[HOME-TOUCH]",Math.round(dx),Math.round(dy));
-      if((dx>=420&&dx<=516&&dy>=794&&dy<=834)||(Math.abs(dx-278)<=26&&Math.abs(dy-488)<=26)){
-        console.log("[HOME-BTN] hit"),H.enterBattle()
+      if(dx>=420&&dx<=516&&dy>=794&&dy<=834){
+        console.log("[HOME-BTN] hit",Math.round(dx),Math.round(dy)),H.enterBattle()
       }
     };
     wx.onTouchEnd(H.__homeTouch);
@@ -167,7 +170,7 @@ function H_dash(parent,x1,y1,x2,y2,col){
     H_label(root,tabs[t],tx,930,12,t===1?TEAL:INK,t===1,"center")
   }
   root.on("touchend",function(e){e.stopPropagation()});
-  console.log("[HOME-SCREEN] ready v3")
+  console.log("[HOME-SCREEN] ready v4")
 },
 o.enterBattle=function(){console.log("[HOME-ENTER-BATTLE]");
   if(this.__homeTouch){try{wx.offTouchEnd(this.__homeTouch)}catch(err){}this.__homeTouch=null}
@@ -176,7 +179,20 @@ o.enterBattle=function(){console.log("[HOME-ENTER-BATTLE]");
 },
 `;
 
+function strip(source) {
+  let out = source;
+  for (const m of ['/*WANJIE_HOME_SCREEN_V1*/', '/*WANJIE_HOME_SCREEN_V2*/']) {
+    const s = out.indexOf(m);
+    if (s < 0) continue;
+    const e = out.indexOf('o.update=function(t){this.playerRole.update(t)', s);
+    if (e < 0) throw new Error('未找到首页补丁结束锚点');
+    out = out.slice(0, s) + out.slice(e);
+  }
+  return out.replace(/this\.loadDragonBones\(\);this\.buildHomeScreen\(\)/g, 'this.loadDragonBones()');
+}
+
 function patch(source) {
+  source = strip(source);
   if (source.indexOf(MARK) >= 0) return source;
   // 选用在整份产物中唯一的运行时代码锚点（不出现在任何补丁模板字符串内）
   const start = source.indexOf('o.update=function(t){this.playerRole.update(t)');
