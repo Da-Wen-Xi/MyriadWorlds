@@ -176,6 +176,9 @@ function hcFetch(hero,name,dir){
       .catch(function(err){
         var m=err&&(err.errMsg||err.message||err);
         GameGlobal.__hcLastErr={hero:hero,name:name,step:i,err:m};
+        var lg=GameGlobal.__hcErrLog||(GameGlobal.__hcErrLog=[]);
+        lg.push({hero:hero,name:name,step:i,err:m});
+        if(lg.length>24)lg.shift();
         console.warn("[DB-CLOUD-RETRY]",hero,name,i,m);
         return step(k+1)
       })
@@ -309,10 +312,11 @@ function buildBattleLoadBody(defaultHero) {
     '    var node=world.__heroStatusNode;',
     '    if(!node){',
     '      node=new a("HeroLoadStatus");root.addChild(node);',
-    '      node.addComponent(n).setContentSize(500,40);',
-    '      node.setPosition(0,250,0);',
+    '      node.addComponent(n).setContentSize(520,60);',
+    '      node.setPosition(0,260,0);',
     '      var lb=node.addComponent(h);',
-    '      lb.fontSize=14;lb.lineHeight=20;lb.horizontalAlign=h.HorizontalAlign.CENTER;',
+    '      lb.fontSize=13;lb.lineHeight=18;lb.horizontalAlign=h.HorizontalAlign.CENTER;',
+    '      try{lb.overflow=h.Overflow.WRAP}catch(_){}',
     '      try{lb.enableOutline=!0;lb.outlineColor=new i(0,0,0,220);lb.outlineWidth=2}catch(_){}',
     '      world.__heroStatusLabel=lb;world.__heroStatusNode=node',
     '    }',
@@ -320,14 +324,27 @@ function buildBattleLoadBody(defaultHero) {
     '    world.__heroStatusLabel.color=isErr?new i(255,150,130,255):new i(255,245,220,255)',
     '  }catch(err){console.warn("[DB-STATUS]",err)}',
     '}',
+    'function hcBrief(s){',
+    '  s=String(s||"");',
+    '  if(s.indexOf("domain list")>=0||s.indexOf("url not in")>=0)return "合法域名未配置";',
+    '  if(s.indexOf("501000")>=0||s.indexOf("bucket")>=0)return "存储桶不存在";',
+    '  if(s.indexOf("access_token")>=0||s.indexOf("expired")>=0)return "云凭证过期";',
+    '  if(s.indexOf("403")>=0||s.indexOf("permission")>=0||s.indexOf("denied")>=0)return "无权限";',
+    '  if(s.indexOf("timeout")>=0||s.indexOf("TIMEOUT")>=0)return "超时";',
+    '  if(s.indexOf("cloud fetch failed")>=0)return "下载失败";',
+    '  return s.slice(0,44)||"失败"',
+    '}',
     'function hcErrText(err){',
-    '  var m=(err&&(err.errMsg||err.message||String(err)))||"";',
-    '  var last=(GameGlobal.__hcLastErr&&GameGlobal.__hcLastErr.err)||"";',
-    '  var s=m+" "+last;',
-    '  if(s.indexOf("domain list")>=0||s.indexOf("url not in")>=0)return "downloadFile 合法域名未配置";',
-    '  if(s.indexOf("501000")>=0||s.indexOf("bucket")>=0||s.indexOf("cloud file not found")>=0)return "云存储无权限或文件不存在";',
-    '  if(s.indexOf("timeout")>=0||s.indexOf("TIMEOUT")>=0)return "云下载超时";',
-    '  return s.slice(0,72)||"未知错误"',
+    '  var logs=GameGlobal.__hcErrLog||[],c="",h="";',
+    '  for(var i=0;i<logs.length;i++){',
+    '    if(logs[i].step===0&&!c)c=hcBrief(logs[i].err);',
+    '    if(logs[i].step===1&&!h)h=hcBrief(logs[i].err)',
+    '  }',
+    '  var parts=[];',
+    '  if(c)parts.push("云主路:"+c);',
+    '  if(h)parts.push("公网:"+h);',
+    '  var out=parts.join(" | ");',
+    '  return out||hcBrief(err&&(err.errMsg||err.message||err))||"未知错误"',
     '}',
     'var t=e((function*(){try{',
     'var H=GameGlobal.wanjieHeroLoader,ids=H.heroPair();' +
