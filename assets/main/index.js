@@ -623,7 +623,7 @@ o.enterBattle=function(){console.log("[HOME-ENTER-BATTLE]");
 o.update=function(t){this.playerRole.update(t),this.enemyRole.update(t);for(var e=this.floaters.length-1;e>=0;e--){var o=this.floaters[e];o.life-=t,o.node.setPosition(o.node.position.x,o.node.position.y+28*t);var a=o.label.color;o.label.color=new i(a.r,a.g,a.b,Math.round(255*Math.max(0,Math.min(1,o.life/o.maxLife)))),o.life<=0&&(o.node.destroy(),this.floaters.splice(e,1))}this.enemyDelay>0&&!this.busy&&(this.enemyDelay-=t,this.enemyDelay<=0&&(this.enemyDelay=0,this.enemyAct())),this.drawAnchorOverlay(),(this.busy||this.enemyDelay>0||this.floaters.length>0)&&this.refreshUI()},t}());o._RF.pop()}}}));
 
 System.register("chunks:///_virtual/DragonBonesHero.ts",["cc","./AlignContract.ts"],(function(e){var o,n,t,a,r,s;return{setters:[function(e){o=e.cclegacy,n=e.resources,t=e.dragonBones,a=e.Node,r=e.UITransform},function(e){s=e.NODE}],execute:function(){
-var HC_CFG={"tag":"v15","fileIdRoot":"cloud://myriadworlds-d1gnipk9f3da94280.heroes/heroes/","publicRoot":"https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com/v1/storages/object/heroes/heroes/","maxHeroes":4,"maxBytes":25165824},HC_MAN={"heroes":{"wanjie_hero":{"cloudPrefix":"heroes/wanjie_hero/","files":["ske.json","tex.json","tex.png"],"bytes":448561}}},HC_FS=null;
+var HC_CFG={"tag":"v16","fileIdRoot":"cloud://myriadworlds-d1gnipk9f3da94280.heroes/heroes/","publicRoot":"https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com/v1/storages/object/heroes/heroes/","maxHeroes":4,"maxBytes":25165824,"bundleDir":"assets/hero/","bundleHeroes":["wanjie_hero"]},HC_MAN={"heroes":{"wanjie_hero":{"cloudPrefix":"heroes/wanjie_hero/","files":["ske.json","tex.json","tex.png"],"bytes":448561}}},HC_FS=null;
 GameGlobal.__heroManifest=HC_MAN;
 // 等待 ArmatureDisplay 完成 __preload/_buildArmature 后再播动画；
 // 并显式把实时骨架加入 DragonBones 时钟（onEnable 早于 __preload 时会漏注册）
@@ -706,6 +706,14 @@ function hcFetch(hero,name,dir){
   var F=hcFs(),dest=dir+name;
   try{F.accessSync(dest);return Promise.resolve({path:dest,cached:!0,source:"cache"})}
   catch(_){}
+  // 首屏保底角色三件套随代码包下发，走与 assets/battle_bg.jpg 完全一致的链路：
+  // 真机不依赖云凭证、downloadFile 合法域名或 USER_DATA_PATH，彻底消除占位方框人。
+  if((HC_CFG.bundleHeroes||[]).indexOf(hero)>=0){
+    try{
+      var bd=F.readFileSync(HC_CFG.bundleDir+name);
+      return Promise.resolve({path:HC_CFG.bundleDir+name,cached:!1,saved:!0,source:"bundle",size:bd.byteLength})
+    }catch(_){}
+  }
   var def=HC_MAN.heroes&&HC_MAN.heroes[hero],urlBase=def&&def.urlBase,skeUrl=def&&def.skeUrl;
   var overSke=name==="ske.json"&&skeUrl;
   var id=HC_CFG.fileIdRoot+hero+"/"+name,url=(urlBase||HC_CFG.publicRoot+hero+"/")+name;
@@ -753,7 +761,10 @@ function hcLoad(hero){
     .then(function(ab){return hcFetch(heroId,"tex.png",dir).then(function(c){return[ab[0],ab[1],c]})})
     .then(function(res){
       var bytes=0;
-      for(var q=0;q<res.length;q++){try{bytes+=F.statSync(res[q].path).size}catch(_){}}
+      for(var q=0;q<res.length;q++){
+        if(res[q].size){bytes+=res[q].size;continue}
+        try{bytes+=F.statSync(res[q].path).size}catch(_){}
+      }
       var hit=res.every(function(x){return x.cached});
       var meta={hit:hit,source:res.map(function(x){return x.source}).join(","),bytes:bytes,paths:[res[0].path,res[1].path,res[2].path]};
       if(res.every(function(x){return x.cached||x.saved}))idx[heroId+"_"+HC_CFG.tag]={hero:heroId,tag:HC_CFG.tag,used:Date.now(),bytes:bytes};
@@ -764,9 +775,10 @@ function hcLoad(hero){
     .then(function(meta){
       var SK=F.readFileSync(meta.paths[0],"utf8"),AK=F.readFileSync(meta.paths[1],"utf8");
       return new Promise(function(R,J){
-        var im=wx.createImage(),done=!1,step=0;
+        var im=wx.createImage(),done=!1,step=-1;
         var dest=meta.paths[2],def=HC_MAN.heroes&&HC_MAN.heroes[heroId];
         var pngUrl=(def&&def.urlBase?def.urlBase:HC_CFG.publicRoot+heroId+"/")+"tex.png";
+        var bundlePng=(HC_CFG.bundleHeroes||[]).indexOf(heroId)>=0?HC_CFG.bundleDir+"tex.png":null;
         function fail(err){if(!done){done=!0;J(err)}}
         im.onload=function(){
           if(done)return;
@@ -797,26 +809,28 @@ function hcLoad(hero){
             })
           })
         };
-        // 真机 wx.createImage().src 对 wx.env.USER_DATA_PATH(wxfile://usr) 支持不稳定：
-        // 依次降级 wx.downloadFile 临时路径 -> base64 data URI，避免真机只剩占位方框人
-        im.onerror=function(err){
+        // 纹理来源按真机兼容性排序：代码包 assets/hero/tex.png（与背景图同链路） ->
+        // USER_DATA_PATH 缓存 -> wx.downloadFile 临时路径 -> base64 data URI
+        var acts=[];
+        if(bundlePng)acts.push(function(){im.src=bundlePng});
+        if(dest!==bundlePng)acts.push(function(){im.src=dest});
+        acts.push(function(){wx.downloadFile({url:pngUrl,success:function(r){im.src=r.tempFilePath},fail:next})});
+        acts.push(function(){
+          if(!wx.arrayBufferToBase64)return fail(new Error("tex.png image load failed"));
+          try{
+            var b=F.readFileSync(bundlePng||dest),ab=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
+            im.src="data:image/png;base64,"+wx.arrayBufferToBase64(ab)
+          }catch(e){fail(e)}
+        });
+        function next(err){
+          if(done)return;
           console.warn("[DB-IMG-RETRY]",heroId,step,err&&(err.errMsg||err.message||err));
-          if(step===0){
-            step=1;
-            wx.downloadFile({url:pngUrl,success:function(r){im.src=r.tempFilePath},fail:fail});
-            return
-          }
-          if(step===1&&wx.arrayBufferToBase64){
-            step=2;
-            try{
-              var b=F.readFileSync(dest),ab=b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength);
-              im.src="data:image/png;base64,"+wx.arrayBufferToBase64(ab)
-            }catch(e){fail(e)}
-            return
-          }
-          fail(new Error("tex.png image load failed: "+(err&&(err.errMsg||err.message||err))))
-        };
-        im.src=dest;
+          step++;
+          if(step>=acts.length)return fail(new Error("tex.png image load failed: "+(err&&(err.errMsg||err.message||err))));
+          try{acts[step]()}catch(e){next(e)}
+        }
+        im.onerror=next;
+        acts[++step]();
       })
     })
 }

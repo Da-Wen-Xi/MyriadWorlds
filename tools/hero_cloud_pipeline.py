@@ -120,6 +120,14 @@ def upload(hero_id):
         if status != 200 or actual != expected:
             raise SystemExit(f'校验失败 {key}: HTTP {status}, {actual} != {expected}')
         print(f'UPLOAD {key}: {expected/1024:.1f}KB  HTTP {status} OK')
+    # 首屏保底角色同时随代码包下发（assets/hero/），保持与云上三件套同版本
+    if hero_id in cfg.get('bundleHeroes', []):
+        bundle = os.path.join(ROOT, cfg.get('bundleDir', 'assets/hero/').strip('/'))
+        os.makedirs(bundle, exist_ok=True)
+        for name in ('ske.json', 'tex.json', 'tex.png'):
+            import shutil
+            shutil.copyfile(os.path.join(d, name), os.path.join(bundle, name))
+        print(f'BUNDLE SYNC {bundle}: 3 files')
     manifest()
     chk = subprocess.run(['node', os.path.join(ROOT, 'tools', 'check_package_size.js')],
                          capture_output=True, text=True)

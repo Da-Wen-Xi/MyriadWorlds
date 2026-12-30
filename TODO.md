@@ -7,13 +7,13 @@
 
 | 项 | 状态 |
 |---|---|
-| 主包体积 | 3316.7 KB / 4096 KB（`node tools/check_package_size.js`，含 Q 版背景图） |
-| 预览编译 | 3.1 MB，`cli preview` 无 80051；新终端已通过 `wechat-devtools` MCP 冷启动并实测骨骼人物显示（2026-12-29 21:18） |
-| 人物显示 | hero_050602 骨骼人物完整显示，`[DB-CLOUD] 217560 74 2048 2336`；云 token 过期时自动降级公网，无占位方框人 |
+| 主包体积 | 3757.1 KB / 4096 KB（`node tools/check_package_size.js`，含 Q 版背景图 + 首屏角色三件套 `assets/hero/`） |
+| 预览编译 | 3.8 MB（4,027,211 B），`cli preview` 无 80051 |
+| 人物显示 | hero_050602 骨骼人物完整显示；**首屏角色三件套随代码包下发**（`assets/hero/`，与背景图同链路），真机不依赖云凭证 / `downloadFile` 合法域名 / `USER_DATA_PATH`；其余 83 套继续走云 |
 | 待机动作 | 125 通道持续无缝循环（`playTimes=0` + `playAnimation('idle', 0)`，引擎态 `isPlaying=true` 跨 2.67s 周期回绕），两个角色均挂载成功、无 `socketNode` 报错 |
 | 战斗界面 | **水墨仙侠 · 上下对峙**（2026-12-29 21:35 定版）：天空/远山/云雾/楼阁/土色地面、第 N 回合标题、红橙 HP + 蓝 MP + buff 图标、米色战报面板、2×3 技能格 + 圆形灵气池；模拟器实拍 + 点击普攻 80→64 验证通过 |
 | 自测 | `node tests/smoke_test.js` 8/8；`node tests/hero_loader_test.js` 10/10；`node tests/battle_ui_test.js` 8/8；`node tools/verify_cocos_align.js` 8/8（需 `MyriadWorlds_ART`） |
-| 云存储 | `heroes` 桶公开读，三件套 HTTP 200，云优先 + 公网降级，串行下载 + `readFileSync/writeFileSync` 落盘 |
+| 云存储 | `heroes` 桶公开读，三件套 HTTP 200；**代码包优先**（`bundleHeroes`）→ 云 → 公网 → 串行下载 + `readFileSync/writeFileSync` 落盘 |
 | 多角色加载 | **已完成 P0.1**：清单驱动 + 双角色独立资产 + LRU（4 目录 / 24MB）+ 旧 cacheTag 清理 |
 
 ---
@@ -77,7 +77,7 @@
 | AppID | `wx99070c6c0dac4801` |
 | 云环境 | `myriadworlds-d1gnipk9f3da94280`（ap-shanghai，PG 实例 `postgres-kh0pxg4s`） |
 | 存储桶 | `heroes`（public=true，RLS `heroes_public_read`），对象键 `heroes/<hero_id>/{ske.json,tex.json,tex.png}` |
-| 云端配置 | `tools/hero_cloud_config.json`（`cacheTag` 当前 `v15`，每次更新云端资源须递增并跑 `node tools/patch_game_loader.js`） |
+| 云端配置 | `tools/hero_cloud_config.json`（`cacheTag` 当前 `v16`，`bundleHeroes=["wanjie_hero"]`；每次更新云端资源须递增并跑 `node tools/patch_game_loader.js`，`hero_cloud_pipeline.py upload` 会自动同步 `assets/hero/`） |
 | CLI 授权 | 安装 `@cloudbase/cli` 后运行 `tcb login --flow web`，管理员微信扫码 + 「跳过，以后设置」，再 `tcb env use myriadworlds-d1gnipk9f3da94280` |
 | 未入库文件 | `.runtime-bridge/`（本机快照）、`cloudfunctions/login/node_modules/`、`tools/spine_import/` 中间 PNG/JSON、临时二维码与截图、`.bak` 备份 |
 | 路径自适应 | 工具默认用同级 `../MyriadWorlds_ART`，也可设 `MYRIADWORLDS_ART=<绝对路径>`；Cocos 路径可用 `COCOS_CREATOR_APP` 覆盖。**无 ART 时只跑** `node tests/smoke_test.js && node tests/hero_loader_test.js && node tools/check_package_size.js` |

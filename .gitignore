@@ -30,3 +30,4 @@ tools/spine_import/hero_050602/*.png
 tools/spine_import/hero_050602/*.json
 tools/spine_import/hero_050602_clean/*.png
 tools/spine_import/hero_050602_clean/*.json
+*.miora
