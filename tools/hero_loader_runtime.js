@@ -179,7 +179,7 @@ function hcFetch(hero,name,dir){
         var m=err&&(err.errMsg||err.message||err);
         GameGlobal.__hcLastErr={hero:hero,name:name,step:i,err:m};
         var lg=GameGlobal.__hcErrLog||(GameGlobal.__hcErrLog=[]);
-        lg.push({hero:hero,name:name,step:i,err:m});
+        lg.push({hero:hero,name:name,step:i,err:m,url:(i===0?id:(i===2?skeUrl:url))});
         if(lg.length>24)lg.shift();
         console.warn("[DB-CLOUD-RETRY]",hero,name,i,m);
         return step(k+1)
@@ -337,17 +337,19 @@ function buildBattleLoadBody(defaultHero) {
     '  if(s.indexOf("cloud fetch failed")>=0)return "下载失败";',
     '  return s.slice(0,30)||"失败"',
     '}',
+    'function hcHost(u){var m=String(u||"").match(/^https?:\\/\\/([^\\/]+)/);return m?m[1]:""}',
     'function hcErrText(err){',
-    '  var logs=GameGlobal.__hcErrLog||[],c="",h="";',
+    '  var logs=GameGlobal.__hcErrLog||[],c="",h="",hu="",raw="";',
     '  for(var i=0;i<logs.length;i++){',
     '    if(logs[i].step===0&&!c)c=hcBrief(logs[i].err);',
-    '    if(logs[i].step===1&&!h)h=hcBrief(logs[i].err)',
+    '    if(logs[i].step===1&&!h){h=hcBrief(logs[i].err);hu=hcHost(logs[i].url);raw=String(logs[i].err||"")}',
     '  }',
     '  var parts=[];',
     '  if(h)parts.push("公网:"+h);',
     '  if(c)parts.push("云:"+c);',
-    '  var out=parts.join("\\n");',
-    '  return out||hcBrief(err&&(err.errMsg||err.message||err))||"未知错误"',
+    '  if(h.indexOf("合法域名")>=0)parts.push("请求:"+(hu||"?").slice(0,46));',
+    '  else if(!h&&!c&&raw)parts.push("原始:"+raw.slice(0,46));',
+    '  return parts.join("\\n")||hcBrief(err&&(err.errMsg||err.message||err))||"未知错误"',
     '}',
     'var t=e((function*(){try{',
     'var H=GameGlobal.wanjieHeroLoader,ids=H.heroPair();' +
