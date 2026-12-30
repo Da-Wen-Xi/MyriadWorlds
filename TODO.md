@@ -45,8 +45,11 @@
 - **红线**：微信小游戏禁止从远程服务器下载并执行 JS 脚本；`cocos-js/` 不可通过云存储动态加载。合规做法是 `game.json` 配 `subpackages` + `wx.loadSubpackage()`，由微信官方 CDN 下发；云存储只放美术资源。
 - 目标：把 `cocos-js/` 2.56 MB 挪入分包，主包仅留启动器与逻辑；总包仍远低于 20 MB 上限。
 
-### [ ] 5. 小程序后台配置 downloadFile 合法域名
-- 加入 `myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com`（云端资源降级链路用；主路 `wx.cloud.downloadFile` 免配置）。
+### [ ] 5. 小程序后台配置 downloadFile 合法域名（真机唯一剩余阻断）
+- 加入 `myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com`（纯域名，不带 `https://` 与路径）。
+- **必须填在「downloadFile 合法域名」栏**，不是 request / uploadFile；填完需管理员扫码确认保存，并回开发者工具重新点「预览」生成新码（复用旧码无效）。`urlCheck:false` 只对模拟器生效，真机严格校验。
+- 真机两路实测结论（2026-12-30）：PG 模式桶 `heroes` 的 `cloud://` fileID 在真机 `wx.cloud.downloadFile` 报 `-403003 internal server error: empty download url`（模拟器兼容）；故客户端已改为**公网网关优先 `[1,0]`**，云主路仅兜底。网关三件套 HTTP 200、桶 `public=true`、`heroes_public_read` SELECT TO public 齐全、OPA 无自定义策略。
+- 云函数兜底（免域名）暂不可用：微信 CLI 部署报 `ResourceNotFound.Namespace`，`tcb fn deploy` 报 CLI 自身 `error.relatedDocs is not iterable`；若后续开通云函数命名空间可启用 `cloudfunctions/getHeroAsset` 方案。
 
 ### [ ] 6. 83 套立绘批量上云
 - 原始素材：桌面 `D004-古风仙侠角色立绘SPINE动画83套`（**不在此仓库内，换终端需另行拷贝**）。
