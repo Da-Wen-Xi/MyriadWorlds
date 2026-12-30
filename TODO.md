@@ -46,7 +46,7 @@
 - 目标：把 `cocos-js/` 2.56 MB 挪入分包，主包仅留启动器与逻辑；总包仍远低于 20 MB 上限。
 
 ### [ ] 5. 小程序后台配置 downloadFile 合法域名（真机唯一剩余阻断）
-- 加入 `myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com`（纯域名，不带 `https://` 与路径）。
+- 加入 `https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com;`（**必须带 `https://` 协议头，不带路径，多条用英文分号 `;` 分隔**；只填纯域名会报「该域名协议头非法」）。
 - **必须填在「downloadFile 合法域名」栏**，不是 request / uploadFile；填完需管理员扫码确认保存，并回开发者工具重新点「预览」生成新码（复用旧码无效）。`urlCheck:false` 只对模拟器生效，真机严格校验。
 - 真机两路实测结论（2026-12-30）：PG 模式桶 `heroes` 的 `cloud://` fileID 在真机 `wx.cloud.downloadFile` 报 `-403003 internal server error: empty download url`（模拟器兼容）；故客户端已改为**公网网关优先 `[1,0]`**，云主路仅兜底。网关三件套 HTTP 200、桶 `public=true`、`heroes_public_read` SELECT TO public 齐全、OPA 无自定义策略。
 - 云函数兜底（免域名）暂不可用：微信 CLI 部署报 `ResourceNotFound.Namespace`，`tcb fn deploy` 报 CLI 自身 `error.relatedDocs is not iterable`；若后续开通云函数命名空间可启用 `cloudfunctions/getHeroAsset` 方案。
@@ -80,7 +80,7 @@
 | AppID | `wx99070c6c0dac4801` |
 | 云环境 | `myriadworlds-d1gnipk9f3da94280`（ap-shanghai，PG 实例 `postgres-kh0pxg4s`） |
 | 存储桶 | `heroes`（public=true，RLS `heroes_public_read`），对象键 `heroes/<hero_id>/{ske.json,tex.json,tex.png}` |
-| 云端配置 | `tools/hero_cloud_config.json`（`cacheTag` 当前 `v16`，`bundleHeroes=[]` 严格纯云；每次更新云端资源须递增并跑 `node tools/patch_game_loader.js`）。真机须在小程序后台 `downloadFile` 合法域名加入 `myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com` |
+| 云端配置 | `tools/hero_cloud_config.json`（`cacheTag` 当前 `v16`，`bundleHeroes=[]` 严格纯云；每次更新云端资源须递增并跑 `node tools/patch_game_loader.js`）。真机须在小程序后台 `downloadFile` 合法域名加入 `https://myriadworlds-d1gnipk9f3da94280.api.tcloudbasegateway.com;` |
 | CLI 授权 | 安装 `@cloudbase/cli` 后运行 `tcb login --flow web`，管理员微信扫码 + 「跳过，以后设置」，再 `tcb env use myriadworlds-d1gnipk9f3da94280` |
 | 未入库文件 | `.runtime-bridge/`（本机快照）、`cloudfunctions/login/node_modules/`、`tools/spine_import/` 中间 PNG/JSON、临时二维码与截图、`.bak` 备份 |
 | 路径自适应 | 工具默认用同级 `../MyriadWorlds_ART`，也可设 `MYRIADWORLDS_ART=<绝对路径>`；Cocos 路径可用 `COCOS_CREATOR_APP` 覆盖。**无 ART 时只跑** `node tests/smoke_test.js && node tests/hero_loader_test.js && node tools/check_package_size.js` |
