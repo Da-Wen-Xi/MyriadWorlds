@@ -51,6 +51,8 @@ class Sprite { constructor() { this.spriteFrame = null; } }
 const cc = {
   Color, Node, UITransform, Graphics, Label, Vec2, Vec3, Widget,
   ImageAsset, Texture2D, SpriteFrame, Sprite,
+  ResolutionPolicy: { SHOW_ALL: 0 },
+  view: { designCalls: [], setDesignResolutionSize(w, h, policy) { this.designCalls.push([w, h, policy]); } },
   input: { on() {}, off() {} }, Input: { EventType: { KEY_DOWN: 1 } }, KeyCode: { DIGIT_1: 1 },
   _RF: { push() {}, pop() {} }, cclegacy: { _RF: { push() {}, pop() {} } },
   resources: { load(_, c, cb) { cb(null, new (c.name || '')()); } },
@@ -90,7 +92,11 @@ const sandbox = {
     },
     onTouchEnd(fn) { sandbox.__homeTouchHandler = fn; },
     offTouchEnd() { sandbox.__homeTouchHandler = null; },
-    getWindowInfo: () => ({ windowWidth: L.W, windowHeight: L.H }),
+    onKeyDown(fn) { (sandbox.__keyHandlers = sandbox.__keyHandlers || []).push(fn); },
+    offKeyDown(fn) { sandbox.__keyHandlers = (sandbox.__keyHandlers || []).filter(x => x !== fn); },
+    onWindowResize(fn) { sandbox.__resizeHandler = fn; },
+    onWindowStateChange(fn) { sandbox.__stateHandler = fn; },
+    getWindowInfo: () => sandbox.__windowInfo || { windowWidth: L.W, windowHeight: L.H },
   },
   __modules: {}, GameGlobal: null,
 };
@@ -193,6 +199,30 @@ ok('启动保护期生效，地图中央点击不再误跳战斗');
 tap(468, 814);
 assert(inst.homeRoot === null && inst.__homeTouch === null && sandbox.__homeTouchHandler === null, '点击「战斗」后首页未销毁或监听未解绑');
 ok('仅点击「战斗」按钮进入战斗并解绑全局触摸监听');
+
+// PC 适配回归：窗口缩放后热区实时重算、Enter/Space 进战斗、Esc 返回首页、窗口变化重设分辨率
+const keyDown = (key) => (sandbox.__keyHandlers || []).slice().forEach(fn => fn({ key }));
+assert(typeof inst.__battleEsc === 'function' && typeof inst.__pcResize === 'function', 'PC 键盘/窗口回调未注册');
+ok('PC 原生键盘与窗口状态监听已注册');
+keyDown('Escape');
+assert(inst.homeRoot !== null, 'Esc 未返回首页');
+inst.__homeReadyAt = 0;
+sandbox.__windowInfo = { windowWidth: L.W * 2, windowHeight: L.H * 2 };
+tap(468 * 2, 814 * 2);
+assert(inst.homeRoot === null, '窗口缩放后「战斗」按钮热区错位');
+ok('PC 窗口缩放后热区按实时尺寸命中，Esc 返回首页正常');
+keyDown('Escape');
+assert(inst.homeRoot !== null, '再次 Esc 未返回首页');
+inst.__homeReadyAt = 0;
+keyDown('Enter');
+assert(inst.homeRoot === null && inst.__homeKey === null, 'Enter 未进入战斗或未解绑首页键盘监听');
+ok('Enter 键进入战斗并解绑首页键盘监听');
+sandbox.__resizeHandler && sandbox.__resizeHandler();
+sandbox.__stateHandler && sandbox.__stateHandler();
+assert(cc.view.designCalls.length >= 2 && cc.view.designCalls.every(c => c[0] === L.W && c[1] === L.H && c[2] === cc.ResolutionPolicy.SHOW_ALL),
+  'PC 窗口变化未重设 540×960 SHOW_ALL 设计分辨率');
+ok('PC 窗口缩放/状态变化重设 540×960 SHOW_ALL 分辨率');
+sandbox.__windowInfo = null;
 
 // 启动解耦回归：真机云存档请求可能一直 pending（画面停在初始文案「云开发：未连接」），
 // 首页构建与骨骼加载不得被串行 await 阻塞

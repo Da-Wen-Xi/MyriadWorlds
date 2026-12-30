@@ -66,7 +66,8 @@
 ## P2 · 玩法与回归
 
 - [ ] 战斗闭环与挂点换装（`HandSocket` + `youshou2`）在真机预览下复核
-- [ ] QA 键盘 / 触摸双路输入与去重在真机复核（PC 端与移动端）
+- [x] PC 端适配定版（2026-12-30）：`game.json` 竖屏 + `resizable` + `displayMode:desktop`；Cocos `540×960 SHOW_ALL` 等比居中；首页 Enter/Space 进战斗、Esc 返回首页、战斗页 1/2/3/Q/R/N/A；窗口缩放/全屏实时重算热区并重设分辨率（见 `.workbuddy/memory/MEMORY.md`）
+- [ ] 在 PC 微信客户端「编译并预览 / 自动预览」实测窗口拖动、全屏与键鼠操作
 - [ ] 每次改动后固定跑：`node tests/smoke_test.js`、`node tools/verify_cocos_align.js`、`node tools/check_package_size.js`
 
 ---
