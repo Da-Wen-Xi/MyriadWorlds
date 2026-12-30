@@ -281,15 +281,22 @@ e({attachHero:hcAttachHero,loadHeroAssets:hcLoadHeroAssets}),`;
  */
 function buildBattleLoadBody(defaultHero) {
   return 'o.loadDragonBones=function(){var t=e((function*(){try{' +
-    'var H=GameGlobal.wanjieHeroLoader;var ids=H.heroPair();' +
-    'var pair=yield w(ids.enemy,ids.player);' +
+    'var H=GameGlobal.wanjieHeroLoader,ids=H.heroPair();' +
+    // 云下载期间先隐藏 RoleView 占位方框人，避免首帧出现方块；真实骨骼挂载在 RoleRoot 下不受影响
+    'try{[this.enemyRole,this.playerRole].forEach(function(v){var ns=v&&v.nodes;if(ns)Object.keys(ns).forEach(function(k){if(k!==s.RoleRoot&&k!==s.HandSocket&&ns[k])ns[k].active=!1})})}catch(_){}' +
+    'if(this.subTitle)this.subTitle.string="正在加载角色资源…";' +
+    'var pair;' +
+    'try{pair=yield w(ids.enemy,ids.player)}catch(e1){' +
+    'console.warn("[DB-CLOUD] 首次云加载失败，自动重试一次:",e1);' +
+    'pair=yield w(ids.enemy,ids.player)}' +
     'var ed=C(this.enemyRole,pair.enemy),pd=C(this.playerRole,pair.player);' +
     'this.heroAssets=pair.player,' +
     'this.dbEnemySocket=ed.socketNode,this.dbPlayerSocket=pd.socketNode,' +
     'this.dbEnemyDisplay=ed.display,this.dbPlayerDisplay=pd.display,' +
     'H.bind(this,pair),' +
     'this.subTitle&&(this.subTitle.string="DEMO 0.1.0 · DragonBones 骨骼人物 · 回合战斗 · 挂点换装")' +
-    '}catch(t){console.warn("[DragonBones] 骨骼人物加载失败，沿用占位绘制:",t)}}));' +
+    '}catch(t){console.warn("[DragonBones] 骨骼人物加载失败:",t);' +
+    'if(this.subTitle)this.subTitle.string="角色资源加载失败，请检查网络后重开"}}));' +
     'return function(){return t.apply(this,arguments)}}(),';
 }
 
