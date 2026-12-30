@@ -352,12 +352,23 @@ const h2 = seedCloudHero('hero_050602', 1024, 1024);
   assert.strictEqual(ac.armatureName, cdnId);
   console.log('[OK] urlBase 角色跳过云端直连 jsDelivr CDN 下载');
 
-  // 9. 主包体积门控
+  // 9. 回归：BattleWorld 模块中 s=Graphics，绝不能用 s.RoleRoot 隐藏占位，否则 RoleRoot 自身被关掉
+  const loadBody = RUNTIME.buildBattleLoadBody('wanjie_hero');
+  assert.ok(!loadBody.includes('s.RoleRoot'), 'BattleWorld 的 s 是 Graphics，不可用于读取 RoleRoot');
+  assert.ok(loadBody.includes('"RoleRoot"'), '加载期隐藏占位必须使用字面量 RoleRoot 保留父节点');
+  const hiddenRole = { root: new Node('RoleRoot'), nodes: { RoleRoot: {}, HandSocket: {}, Body: {} } };
+  hiddenRole.root.active = false;
+  hiddenRole.nodes.RoleRoot.active = false;
+  heroMod.attachHero(hiddenRole, pair.player);
+  assert.strictEqual(hiddenRole.root.active, true, '挂载真实骨骼后必须恢复 RoleRoot 可见');
+  console.log('[OK] 云加载期只隐藏占位部件，RoleRoot 始终可见（真机空白回归）');
+
+  // 10. 主包体积门控
   const sizeOut = execFileSync(process.execPath, [path.join(ROOT, 'tools', 'check_package_size.js')], { encoding: 'utf8' });
   assert.ok(sizeOut.includes('OK:'), '主包体积门控未通过');
   console.log('[OK] ' + sizeOut.split('\n').find(l => l.includes('total')).trim());
 
-  console.log('\nHERO_LOADER_TEST_PASS 10/10');
+  console.log('\nHERO_LOADER_TEST_PASS 11/11');
 })().catch(err => {
   console.error(err);
   process.exit(1);

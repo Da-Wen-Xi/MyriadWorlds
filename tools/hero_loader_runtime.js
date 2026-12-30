@@ -95,6 +95,8 @@ function hcAttachHero(e,o){
   if(l.length>0){c=new a("DB_HandSocket"),n.addChild(c),c.addComponent(r).setContentSize(1,1);
   var u=new t.DragonBoneSocket;u.path=l[0],u.target=c,d.sockets=[u]}
   Object.keys(e.nodes).forEach((function(o){o!==s.RoleRoot&&o!==s.HandSocket&&(e.nodes[o].active=!1)}));
+  // 无论此前是否因加载期隐藏过占位，挂载真实骨骼后必须恢复 RoleRoot 可见
+  e.root.active=!0;
   return{display:d,socketNode:c}
 }
 function hcClone(o){if(!o)return o;return Object.assign(Object.create(Object.getPrototypeOf(o)),o)}
@@ -171,11 +173,16 @@ function hcFetch(hero,name,dir){
       else wx.downloadFile({url:(i===2?skeUrl:url),success:function(r){R(r.tempFilePath)},fail:J})
     }).then(persist)
       .then(function(o){o.source=i===0?"cloud":(i===2?"cdn":"http");return o})
-      .catch(function(err){console.warn("[DB-CLOUD-RETRY]",hero,name,i,err&&(err.errMsg||err.message||err));return step(k+1)})
+      .catch(function(err){
+        var m=err&&(err.errMsg||err.message||err);
+        GameGlobal.__hcLastErr={hero:hero,name:name,step:i,err:m};
+        console.warn("[DB-CLOUD-RETRY]",hero,name,i,m);
+        return step(k+1)
+      })
   }
   return step(0)
 }
-function hcLoad(hero){
+function hcLoad(hero,retry){
   var heroId=hero||"wanjie_hero",F=hcFs(),dir=hcDir(heroId);
   hcMkdir(hcRoot());
   hcMkdir(dir);
@@ -201,6 +208,12 @@ function hcLoad(hero){
     })
     .then(function(meta){
       var SK=F.readFileSync(meta.paths[0],"utf8"),AK=F.readFileSync(meta.paths[1],"utf8");
+      // 旧坏缓存（空图集 / 占位三件套）会让两个角色都渲染为空；命中缓存时自检一次并自愈重下
+      if(meta.hit&&!retry&&!/"SubTexture"\\s*:\\s*\\[\\s*\\{/.test(AK)){
+        console.warn("[DB-CLOUD] 检测到空图集缓存，清理后重下:",heroId);
+        try{hcRm(dir)}catch(_){}
+        return hcLoad(heroId,1)
+      }
       return new Promise(function(R,J){
         var im=wx.createImage(),done=!1,step=-1;
         var dest=meta.paths[2],def=HC_MAN.heroes&&HC_MAN.heroes[heroId];
@@ -210,6 +223,14 @@ function hcLoad(hero){
         im.onload=function(){
           if(done)return;
           done=!0;
+          if(im.width<64||im.height<64){
+            if(meta.hit&&!retry){
+              console.warn("[DB-CLOUD] 检测到损坏纹理缓存，清理后重下:",heroId,im.width,im.height);
+              try{hcRm(dir)}catch(_){}
+              return hcLoad(heroId,1).then(R,J)
+            }
+            return fail(new Error("tex.png 尺寸异常: "+im.width+"x"+im.height))
+          }
           // 沿用已验收的 resources.load 实例化路径，避免微信端紧凑反序列化 field 为空
           var d="dragonbones/wanjie_hero";
           n.load(d+"/wanjie_hero_ske",t.DragonBonesAsset,function(err0,ske0){
@@ -280,24 +301,58 @@ e({attachHero:hcAttachHero,loadHeroAssets:hcLoadHeroAssets}),`;
  * 便于真机/自动化测试切换两个不同 hero_id 且独立显示。
  */
 function buildBattleLoadBody(defaultHero) {
-  return 'o.loadDragonBones=function(){var t=e((function*(){try{' +
+  return [
+    'o.loadDragonBones=function(){' +
+    'function hcStatus(world,msg,isErr){',
+    '  try{',
+    '    var root=world&&world.uiRoot;if(!root)return;',
+    '    var node=world.__heroStatusNode;',
+    '    if(!node){',
+    '      node=new a("HeroLoadStatus");root.addChild(node);',
+    '      node.addComponent(n).setContentSize(500,40);',
+    '      node.setPosition(0,250,0);',
+    '      var lb=node.addComponent(h);',
+    '      lb.fontSize=14;lb.lineHeight=20;lb.horizontalAlign=h.HorizontalAlign.CENTER;',
+    '      try{lb.enableOutline=!0;lb.outlineColor=new i(0,0,0,220);lb.outlineWidth=2}catch(_){}',
+    '      world.__heroStatusLabel=lb;world.__heroStatusNode=node',
+    '    }',
+    '    world.__heroStatusLabel.string=msg||"";',
+    '    world.__heroStatusLabel.color=isErr?new i(255,150,130,255):new i(255,245,220,255)',
+    '  }catch(err){console.warn("[DB-STATUS]",err)}',
+    '}',
+    'function hcErrText(err){',
+    '  var m=(err&&(err.errMsg||err.message||String(err)))||"";',
+    '  var last=(GameGlobal.__hcLastErr&&GameGlobal.__hcLastErr.err)||"";',
+    '  var s=m+" "+last;',
+    '  if(s.indexOf("domain list")>=0||s.indexOf("url not in")>=0)return "downloadFile 合法域名未配置";',
+    '  if(s.indexOf("501000")>=0||s.indexOf("bucket")>=0||s.indexOf("cloud file not found")>=0)return "云存储无权限或文件不存在";',
+    '  if(s.indexOf("timeout")>=0||s.indexOf("TIMEOUT")>=0)return "云下载超时";',
+    '  return s.slice(0,72)||"未知错误"',
+    '}',
+    'var t=e((function*(){try{',
     'var H=GameGlobal.wanjieHeroLoader,ids=H.heroPair();' +
-    // 云下载期间先隐藏 RoleView 占位方框人，避免首帧出现方块；真实骨骼挂载在 RoleRoot 下不受影响
-    'try{[this.enemyRole,this.playerRole].forEach(function(v){var ns=v&&v.nodes;if(ns)Object.keys(ns).forEach(function(k){if(k!==s.RoleRoot&&k!==s.HandSocket&&ns[k])ns[k].active=!1})})}catch(_){}' +
+    // 云下载期间只隐藏 RoleView 的占位部件，绝不能关掉 RoleRoot 本身（真实骨骼挂在其下）
+    'try{[this.enemyRole,this.playerRole].forEach(function(v){var ns=v&&v.nodes;if(ns)Object.keys(ns).forEach(function(k){if(k!=="RoleRoot"&&k!=="HandSocket"&&ns[k])ns[k].active=!1})})}catch(_){}' +
+    'hcStatus(this,"正在加载角色资源…",!1);' +
     'if(this.subTitle)this.subTitle.string="正在加载角色资源…";' +
     'var pair;' +
     'try{pair=yield w(ids.enemy,ids.player)}catch(e1){' +
     'console.warn("[DB-CLOUD] 首次云加载失败，自动重试一次:",e1);' +
+    'hcStatus(this,"云端加载失败，重试中…",!1);' +
     'pair=yield w(ids.enemy,ids.player)}' +
     'var ed=C(this.enemyRole,pair.enemy),pd=C(this.playerRole,pair.player);' +
     'this.heroAssets=pair.player,' +
     'this.dbEnemySocket=ed.socketNode,this.dbPlayerSocket=pd.socketNode,' +
     'this.dbEnemyDisplay=ed.display,this.dbPlayerDisplay=pd.display,' +
     'H.bind(this,pair),' +
+    'hcStatus(this,"",!1);' +
     'this.subTitle&&(this.subTitle.string="DEMO 0.1.0 · DragonBones 骨骼人物 · 回合战斗 · 挂点换装")' +
     '}catch(t){console.warn("[DragonBones] 骨骼人物加载失败:",t);' +
-    'if(this.subTitle)this.subTitle.string="角色资源加载失败，请检查网络后重开"}}));' +
-    'return function(){return t.apply(this,arguments)}}(),';
+    'var reason=hcErrText(t);' +
+    'hcStatus(this,"角色资源加载失败："+reason,!0);' +
+    'if(this.subTitle)this.subTitle.string="角色资源加载失败："+reason}}));' +
+    'return function(){return t.apply(this,arguments)}}(),'
+  ].join('');
 }
 
 /** 注入 GameGlobal.wanjieHeroLoader 到 System.register 全局 hooks */
