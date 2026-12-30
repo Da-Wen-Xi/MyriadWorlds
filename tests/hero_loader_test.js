@@ -259,8 +259,8 @@ const h2 = seedCloudHero('hero_050602', 1024, 1024);
   assert.strictEqual(a1.armatureName, 'wanjie_hero');
   assert.strictEqual(a1.ske.dragonBonesJson, h1.ske);
   assert.strictEqual(a1.atlas._texture.mipmaps[0]._width, 2288);
-  assert.strictEqual(stats.cloud, 3, '首次应走 3 次云端下载');
-  assert.strictEqual(stats.http, 0, '云端成功不应降级');
+  assert.strictEqual(stats.http, 3, '首次应走 3 次公网网关下载（PG 桶真机优先）');
+  assert.strictEqual(stats.cloud, 0, '公网成功不应再走云主路');
   console.log('[OK] 按 hero_id 下载并挂载独立 Cocos 资产');
 
   // 2. 重复加载命中本地缓存
@@ -311,18 +311,18 @@ const h2 = seedCloudHero('hero_050602', 1024, 1024);
   assert.strictEqual(files.has(USER_DATA + '/hero_assets/h_e_' + tag + '/ske.json'), true, '最新 h_e 应保留');
   console.log('[OK] LRU 缓存淘汰与旧 cacheTag 清理');
 
-  // 7. 云端失败降级公网 URL
+  // 7. 公网失败降级云主路 fileID
   const fallbackId = 'h_fallback';
   const fb = seedCloudHero(fallbackId, 600, 600);
   for (const name of ['ske.json', 'tex.json', 'tex.png']) {
-    cloudFiles.delete(fileIdRoot + fallbackId + '/' + name);
+    httpFiles.delete(publicRoot + fallbackId + '/' + name);
   }
-  const nHttp = stats.http;
+  const nCloudFb = stats.cloud;
   const af = await heroMod.loadHeroAssets(fallbackId);
   assert.strictEqual(af.armatureName, fallbackId);
   assert.strictEqual(af.ske.dragonBonesJson, fb.ske);
-  assert.ok(stats.http >= nHttp + 3, '应降级走公网下载');
-  console.log('[OK] 云端下载失败自动降级公网 URL');
+  assert.ok(stats.cloud >= nCloudFb + 3, '应降级走云主路 fileID');
+  console.log('[OK] 公网网关失败自动降级云主路 fileID');
 
   // 8. saveFile 失败时直接用临时文件（不读不存在的缓存路径）
   const tempId = 'h_temp_only';

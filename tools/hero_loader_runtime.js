@@ -146,7 +146,9 @@ function hcFetch(hero,name,dir){
   var def=HC_MAN.heroes&&HC_MAN.heroes[hero],urlBase=def&&def.urlBase,skeUrl=def&&def.skeUrl;
   var overSke=name==="ske.json"&&skeUrl;
   var id=HC_CFG.fileIdRoot+hero+"/"+name,url=(urlBase||HC_CFG.publicRoot+hero+"/")+name;
-  var steps=urlBase?[1]:[0,1];
+  // PG 模式桶的 cloud:// fileID 在真机 wx.cloud.downloadFile 会报 -403003 empty download url；
+  // 真机优先走已配置的公网网关（同一云存储、HTTP 200），云主路仅作兜底。
+  var steps=urlBase?[1]:[1,0];
   if(overSke&&steps.indexOf(2)<0)steps.push(2);
   function persist(tmp){
     // wx.downloadFile 在 PC/部分基础库返回 http://tmp/<hash> 虚拟临时路径，
@@ -327,12 +329,13 @@ function buildBattleLoadBody(defaultHero) {
     'function hcBrief(s){',
     '  s=String(s||"");',
     '  if(s.indexOf("domain list")>=0||s.indexOf("url not in")>=0)return "合法域名未配置";',
+    '  if(s.indexOf("403003")>=0||s.indexOf("empty download")>=0)return "PG桶无fileID(-403003)";',
     '  if(s.indexOf("501000")>=0||s.indexOf("bucket")>=0)return "存储桶不存在";',
     '  if(s.indexOf("access_token")>=0||s.indexOf("expired")>=0)return "云凭证过期";',
     '  if(s.indexOf("403")>=0||s.indexOf("permission")>=0||s.indexOf("denied")>=0)return "无权限";',
     '  if(s.indexOf("timeout")>=0||s.indexOf("TIMEOUT")>=0)return "超时";',
     '  if(s.indexOf("cloud fetch failed")>=0)return "下载失败";',
-    '  return s.slice(0,44)||"失败"',
+    '  return s.slice(0,30)||"失败"',
     '}',
     'function hcErrText(err){',
     '  var logs=GameGlobal.__hcErrLog||[],c="",h="";',
@@ -341,9 +344,9 @@ function buildBattleLoadBody(defaultHero) {
     '    if(logs[i].step===1&&!h)h=hcBrief(logs[i].err)',
     '  }',
     '  var parts=[];',
-    '  if(c)parts.push("云主路:"+c);',
     '  if(h)parts.push("公网:"+h);',
-    '  var out=parts.join(" | ");',
+    '  if(c)parts.push("云:"+c);',
+    '  var out=parts.join("\\n");',
     '  return out||hcBrief(err&&(err.errMsg||err.message||err))||"未知错误"',
     '}',
     'var t=e((function*(){try{',
