@@ -160,7 +160,7 @@ for (const key of Object.keys(L.BUTTONS)) {
 assert(inst.buttons.skill_spirit_bolt.title.string === '灵光咒', '禁用技能标题异常');
 ok('7 个按钮命中坐标与 js/config/layout.js 真源一致，禁用态正常');
 
-// 动画契约：仅斩妖剑诀播放右臂 45 帧拔剑→前挥→收剑，其余保持原始 idle 站姿
+// 动作契约：斩妖剑诀不再播放拔剑动画，所有骨骼动作统一锁定基础 POSE 无限循环
 const animLog = { player: [], enemy: [] };
 const animNames = ['idle', 'pose', 'sword_draw_45f'];
 inst.dbPlayerDisplay = { getAnimationNames() { return animNames; }, playAnimation(n, t) { animLog.player.push([n, t]); } };
@@ -173,10 +173,10 @@ inst.pendingDamage = { value: 16, isCrit: false };
 inst.playAttack(inst.playerRole, inst.enemyRole, 'enemy', 'attack_sword', () => {});
 inst.playAttack(inst.playerRole, inst.enemyRole, 'enemy', 'cast_staff', () => {});
 inst.playAttack(inst.enemyRole, inst.playerRole, 'player', 'attack', () => {});
-assert(animLog.player[0][0] === 'sword_draw_45f' && animLog.player[0][1] === 1, '斩妖剑诀未触发拔剑动画');
-assert(animLog.player.slice(1).every(x => x[0] === 'idle' && x[1] === 0), '非剑诀动作未保持原始 idle 站姿');
-assert(animLog.enemy.every(x => x[0] === 'idle' && x[1] === 0), '敌方受击/普攻未保持原始 idle 站姿');
-ok('斩妖剑诀触发右臂拔剑动画，其余动作保持原始 idle 站姿');
+assert(!animLog.player.some(x => x[0] === 'sword_draw_45f'), '斩妖剑诀仍在播放拔剑动画');
+assert(animLog.player.every(x => x[0] === 'idle' && x[1] === 0), '我方动作未保持基础 POSE 无限循环');
+assert(animLog.enemy.every(x => x[0] === 'idle' && x[1] === 0), '敌方受击/普攻未保持基础 POSE 无限循环');
+ok('斩妖剑诀已移除拔剑动作，所有动作保持基础 POSE 无限循环');
 
 // 首页覆盖层：init 后必须构建并盖在战斗页之上；全局触摸兜底只认「战斗」按钮且有启动保护期
 inst.buildHomeScreen();

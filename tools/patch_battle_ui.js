@@ -288,9 +288,7 @@ o.dbHasAnim=function(name){
   return !1
 },
 o.dbAttackAnim=function(anim){
-  var n=String(anim||"");
-  // 仅斩妖剑诀播放龙骨绘制的右臂 45 帧拔剑→前挥→收剑；其余动作保持原始站姿
-  if(/sword|slash|knife|blade/i.test(n)&&this.dbHasAnim("sword_draw_45f"))return "sword_draw_45f";
+  // 仅保留基础站姿 POSE，斩妖剑诀不再播放拔剑/挥剑动画
   return "idle"
 },
 o.dbPlay=function(side,anim,times){
@@ -299,25 +297,17 @@ o.dbPlay=function(side,anim,times){
   var names="function"===typeof d.getAnimationNames?d.getAnimationNames(d.armatureName):["idle"];
   var stand=names&&names.indexOf("idle")>=0?"idle":(names&&names.indexOf("pose")>=0?"pose":null);
   if(!stand)return !1;
-  // 默认站姿锁定；仅显式请求 sword_draw_45f 且资源包含该动画时播放一次
-  var use="sword_draw_45f"===anim&&names.indexOf("sword_draw_45f")>=0?"sword_draw_45f":stand;
-  var once=use==="sword_draw_45f"&&1===times;
+  // 所有动作统一锁定基础站姿 POSE（由 hcPlayReady 映射到 stand/idle/pose），无限循环
   this.dbAnimState=this.dbAnimState||{};
   var last=d._armature&&d._armature.animation&&d._armature.animation.lastAnimationName;
-  if(this.dbAnimState[side]===use&&last===use)return !0;
-  this.dbAnimState[side]=use;
+  if(this.dbAnimState[side]===stand&&last===stand)return !0;
+  this.dbAnimState[side]=stand;
   try{
     var H=GameGlobal.wanjieHeroLoader;
-    if(once&&"function"===typeof setTimeout){
-      var self=this,token=use;
-      var back=function(){if(self.dbAnimState&&self.dbAnimState[side]===token)self.dbPlay(side,"idle",0)};
-      if("function"===typeof d.once)d.once("complete",back);
-      setTimeout(back,1600)
-    }
-    if(H&&"function"===typeof H.play)H.play(d,use,once?1:0);
-    else d.playAnimation(use,once?1:0);
+    if(H&&"function"===typeof H.play)H.play(d,stand,0);
+    else d.playAnimation(stand,0);
     return !0
-  }catch(err){console.warn("[DB-ANIM]",side,use,err);return !1}
+  }catch(err){console.warn("[DB-ANIM]",side,stand,err);return !1}
 },
 o.playAttack=function(t,e,o,i,a){
   var n=this,from=t===this.playerRole?"player":"enemy",to="player"===from?"enemy":"player";
@@ -373,6 +363,21 @@ o.drawAnchorOverlay=function(){
 `;
 
 function patch(source) {
+  // HEAD 基线可能已含 V1 皮肤；先定向更新骨骼动画段（dbAttackAnim / dbPlay），再走原幂等逻辑
+  const oldAnimStart = 'o.dbAttackAnim=function(anim){';
+  const oldAnimEnd = 'o.playAttack=function(';
+  const newAnimStart = ATTACK_ANIM.indexOf(oldAnimStart);
+  const newAnimEnd = ATTACK_ANIM.indexOf(oldAnimEnd);
+  if (newAnimStart >= 0 && newAnimEnd > newAnimStart) {
+    const s0 = source.indexOf(oldAnimStart);
+    const s1 = s0 >= 0 ? source.indexOf(oldAnimEnd, s0) : -1;
+    if (s0 >= 0 && s1 > s0) {
+      const replacement = ATTACK_ANIM.slice(newAnimStart, newAnimEnd);
+      if (source.slice(s0, s1) !== replacement) {
+        source = source.slice(0, s0) + replacement + source.slice(s1);
+      }
+    }
+  }
   if (source.indexOf(MARK) >= 0) return source;
   const anchors = [
     ['o.equip=function(', 'o.cycleWeapon=function(){', EQUIP_ANIM],
