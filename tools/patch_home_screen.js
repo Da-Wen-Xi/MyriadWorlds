@@ -12,6 +12,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const MAIN_JS = path.join(ROOT, 'assets', 'main', 'index.js');
 const MARK = '/*WANJIE_HOME_SCREEN_V2*/';
+const BOOT_MARK = '/*HOME_BOOT_V5*/';
 
 const HOME_SKIN = MARK + `
 o.buildHomeScreen=function(){
@@ -124,7 +125,7 @@ function H_dash(parent,x1,y1,x2,y2,col){
   // 当前角色标记（可点击进战斗）
   var marker=H_circle(root,278,488,22,H_C(238,176,74),H_C(168,110,36),2);
   H_label(root,"行",278,488,16,WHITE,!0,"center");
-  marker.on("touchend",(function(H){return function(e){e.stopPropagation(),H.enterBattle()}})(this));
+  marker.on("touchend",(function(H){return function(e){e.stopPropagation(),Date.now()<H.__homeReadyAt||H.enterBattle()}})(this));
   H_circle(root,20,560,13,PAPER2,BORDER,1.2),H_label(root,"<",20,560,15,SUB,!0,"center");
   H_circle(root,520,470,13,PAPER2,BORDER,1.2),H_label(root,">",520,470,15,SUB,!0,"center");
   // 历练所得
@@ -141,7 +142,7 @@ function H_dash(parent,x1,y1,x2,y2,col){
   H_label(root,"目标：探索月下竹林，探道后首领现身",44,814,12,H_C(132,104,62),!1,"left");
   var btn=H_pill(root,468,814,92,32,H_C(226,126,72),H_C(158,78,38));
   H_label(root,"战斗",468,814,15,WHITE,!0,"center");
-  btn.on("touchend",(function(H){return function(e){e.stopPropagation(),H.enterBattle()}})(this));
+  btn.on("touchend",(function(H){return function(e){e.stopPropagation(),Date.now()<H.__homeReadyAt||H.enterBattle()}})(this));
   // 微信原生 touch 兜底：Cocos 覆盖层节点命中在当前运行包中未派发，仅按「战斗」按钮设计坐标判定。
   // 严禁把地图「行」节点等大面积中央区域纳入全局兜底，否则进入游戏时的残留触摸会直接跳进战斗页；
   // 并加 600ms 启动保护期，避开打开小程序/授权弹窗的抬手事件。
@@ -191,19 +192,34 @@ function strip(source) {
   return out.replace(/this\.loadDragonBones\(\);this\.buildHomeScreen\(\)/g, 'this.loadDragonBones()');
 }
 
+// 启动解耦：云存档请求在真机可能一直 pending（画面停在初始文案「云开发：未连接」），
+// 不能让它串行阻塞首页构建与骨骼加载。首页与骨骼先起来，云存档 2.5s 超时转本地离线，
+// 且首页/骨骼各自 try/catch 隔离，任一失败不影响另一条。
+const BOOT_RE = /this\.buildUI\(\),yield this\.save\.init\(\),[\s\S]{0,600}?this\.loadDragonBones\(\)(?:;this\.buildHomeScreen\(\))?/;
+const BOOT_NEW =
+  'this.buildUI();' + BOOT_MARK +
+  'try{this.buildHomeScreen()}catch(err){console.warn("[HOME-SCREEN] boot failed",err)};' +
+  'try{this.loadDragonBones()}catch(err){console.warn("[DB-INIT] boot failed",err)};' +
+  'yield new Promise(function(R){var done=!1,fin=function(){if(!done){done=!0;R()}},self=this;' +
+  'try{Promise.resolve(self.save.init()).then(fin,fin)}catch(_){fin()}' +
+  'setTimeout(function(){if(!done){try{self.save.status="offline",self.save.statusText="离线存档·本地可用"}catch(_){}fin()}},2500)' +
+  '}.bind(this)),this.applySave(this.save.load()),' +
+  'this.headerCloud.string="云开发："+this.save.statusText,' +
+  'this.headerCloud.color="cloud"===this.save.status?x:T';
+
 function patch(source) {
   source = strip(source);
-  if (source.indexOf(MARK) >= 0) return source;
-  // 选用在整份产物中唯一的运行时代码锚点（不出现在任何补丁模板字符串内）
-  const start = source.indexOf('o.update=function(t){this.playerRole.update(t)');
+  let out = source;
+  if (out.indexOf(BOOT_MARK) < 0) {
+    const matches = out.match(BOOT_RE) || [];
+    if (matches.length !== 1) throw new Error('启动流程锚点不唯一: ' + matches.length);
+    out = out.replace(BOOT_RE, BOOT_NEW);
+  }
+  // 锚点必须在所有前置替换完成后再定位，否则字符偏移会把首页块插进 refreshUI 中间
+  const start = out.indexOf('o.update=function(t){this.playerRole.update(t)');
   if (start < 0) throw new Error('未找到 BattleWorld.update 锚点');
   // 在 BattleWorld execute 体内追加首页方法（紧邻 buildUI 之前）
-  let out = source.slice(0, start) + HOME_SKIN + source.slice(start);
-  // init 完成后构建首页覆盖层
-  const hook = 'this.loadDragonBones()';
-  const hi = out.indexOf(hook);
-  if (hi < 0) throw new Error('未找到 init -> loadDragonBones 锚点');
-  out = out.slice(0, hi) + 'this.loadDragonBones();this.buildHomeScreen()' + out.slice(hi + hook.length);
+  if (out.indexOf(MARK) < 0) out = out.slice(0, start) + HOME_SKIN + out.slice(start);
   return out;
 }
 

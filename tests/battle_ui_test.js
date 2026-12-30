@@ -194,6 +194,20 @@ tap(468, 814);
 assert(inst.homeRoot === null && inst.__homeTouch === null && sandbox.__homeTouchHandler === null, '点击「战斗」后首页未销毁或监听未解绑');
 ok('仅点击「战斗」按钮进入战斗并解绑全局触摸监听');
 
+// 启动解耦回归：真机云存档请求可能一直 pending（画面停在初始文案「云开发：未连接」），
+// 首页构建与骨骼加载不得被串行 await 阻塞
+const bootInst = new BattleCtor(new Node('uiRoot'));
+bootInst.cfg = inst.cfg;
+bootInst.save = { init: () => new Promise(() => {}), load: () => ({}), status: 'offline', statusText: '离线存档·本地可用' };
+let builtHome = 0, loadedHero = 0;
+bootInst.buildHomeScreen = () => { builtHome++; };
+bootInst.loadDragonBones = () => { loadedHero++; };
+// 测试沙箱里 asyncToGenerator 为恒等函数，init() 返回 generator，需推进到 save.init 的 yield
+const bootGen = bootInst.init();
+bootGen.next(); bootGen.next(inst.cfg);
+assert(builtHome === 1 && loadedHero === 1, '云存档挂起时首页或骨骼加载被阻塞');
+ok('云存档挂起时首页与骨骼加载仍先行启动，不被阻塞');
+
 setTimeout(() => {
   assert(inst.qBgSprite.spriteFrame && inst.qBgSprite.spriteFrame.texture, 'Q 版背景贴图未成功设置 SpriteFrame');
   assert((inst.bgNode || inst.bg.node || inst.bg).active === false, 'Q 版背景加载成功后未隐藏程序化底图');
