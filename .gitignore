@@ -41,3 +41,15 @@ tools/verify_*.json
 tools/check_*.png
 tools/hero_0501_*.png
 *.miora
+# 龙骨导出产物（可由编辑器重新导出，不入库）
+tools/spine_import/jinfa_4dir_export/
+# 金发正面建模中间产物（AI 生成迭代稿与旧粗拆；最终件=金发角B.png + parts_fine/）
+assets_front/parts/
+assets_front/金发剑修正面立绘.png
+assets_front/金发剑修正面v2.png
+assets_front/金发剑修正面v3.png
+assets_front/金发剑修正面v4.png
+assets_front/金发剑修正面v5.png
+assets_front/金发剑修正面v6.png
+assets_front/金发角A.png
+assets_front/金发角C.png
